@@ -1,0 +1,19 @@
+{
+  "name": "practice-credits-infrastructure",
+  "version": "1.0.0",
+  "description": "AWS CDK infrastructure for Practice Credits app (serverless deployment)",
+  "main": "lib/index.js",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "cdk": "cdk"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.130.0",
+    "constructs": "^10.3.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0"
+  }
+}

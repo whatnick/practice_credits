@@ -1,0 +1,363 @@
+.dashboard-container {
+  padding: 20px 0;
+}
+
+.dashboard-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.dashboard-title {
+  font-size: 20px;
+  color: #8B4513;
+  margin-bottom: 10px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-subtitle {
+  font-size: 10px;
+  color: #666;
+  margin: 0;
+}
+
+.credits-overview {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 30px;
+}
+
+.credits-display-large {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(145deg, #FFD700 0%, #FFA000 100%);
+  border: 4px solid #FF8F00;
+  border-top-color: #FFECB3;
+  border-left-color: #FFECB3;
+  padding: 25px 40px;
+  box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.3);
+  max-width: 500px;
+  width: 100%;
+}
+
+.credits-icon-large {
+  font-size: 48px;
+  margin-right: 20px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.credits-info {
+  flex: 1;
+}
+
+.credits-title {
+  font-size: 12px;
+  color: #8B4513;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.credits-number-large {
+  font-size: 36px;
+  color: #8B4513;
+  font-weight: bold;
+  margin-bottom: 5px;
+  text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+}
+
+.credits-subtitle {
+  font-size: 8px;
+  color: #654321;
+  margin: 0;
+}
+
+/* Stats Overview */
+.stats-overview {
+  margin-bottom: 30px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  background: linear-gradient(145deg, #E8F5E8 0%, #C8E6C9 100%);
+  border-left: 6px solid #4CAF50;
+}
+
+.stat-icon {
+  font-size: 24px;
+  margin-right: 15px;
+}
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-value {
+  font-size: 18px;
+  font-weight: bold;
+  color: #2E7D32;
+  margin-bottom: 2px;
+}
+
+.stat-label {
+  font-size: 10px;
+  color: #4CAF50;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+
+.stat-description {
+  font-size: 6px;
+  color: #666;
+}
+
+/* Dashboard Grid */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+.section-title {
+  font-size: 14px;
+  color: #8B4513;
+  margin-bottom: 20px;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* Activities Section */
+.activities-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 15px;
+}
+
+.activity-card {
+  padding: 15px;
+  transition: transform 0.2s;
+}
+
+.activity-card:hover {
+  transform: translateY(-2px);
+}
+
+.activity-header {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 15px;
+}
+
+.activity-icon {
+  font-size: 24px;
+  margin-right: 12px;
+  margin-top: 2px;
+}
+
+.activity-info {
+  flex: 1;
+}
+
+.activity-name {
+  font-size: 10px;
+  color: #8B4513;
+  margin-bottom: 5px;
+}
+
+.activity-description {
+  font-size: 6px;
+  color: #666;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.activity-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.activity-credits {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(145deg, #FFD700 0%, #FFA000 100%);
+  border: 2px solid #FF8F00;
+  border-top-color: #FFECB3;
+  border-left-color: #FFECB3;
+  padding: 6px 10px;
+  font-size: 8px;
+  font-weight: bold;
+  color: #8B4513;
+}
+
+.credits-icon {
+  margin-right: 4px;
+}
+
+.quick-add-btn {
+  font-size: 12px;
+  padding: 6px 12px;
+  min-width: 40px;
+}
+
+/* Recent Transactions */
+.recent-transactions {
+  height: fit-content;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 30px 20px;
+  color: #666;
+}
+
+.empty-icon {
+  font-size: 32px;
+  margin-bottom: 15px;
+}
+
+.empty-subtitle {
+  font-size: 6px;
+  color: #999;
+  margin-top: 5px;
+}
+
+.transactions-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.transaction-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #E0E0E0;
+}
+
+.transaction-item:last-child {
+  border-bottom: none;
+}
+
+.transaction-info {
+  flex: 1;
+}
+
+.transaction-name {
+  font-size: 9px;
+  color: #8B4513;
+  font-weight: bold;
+  margin-bottom: 3px;
+}
+
+.transaction-date {
+  font-size: 6px;
+  color: #999;
+  margin-bottom: 2px;
+}
+
+.transaction-notes {
+  font-size: 6px;
+  color: #666;
+  font-style: italic;
+}
+
+.transaction-credits {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(145deg, #4CAF50 0%, #2E7D32 100%);
+  border: 1px solid #1B5E20;
+  border-top-color: #81C784;
+  border-left-color: #81C784;
+  color: white;
+  padding: 4px 8px;
+  font-size: 7px;
+  font-weight: bold;
+}
+
+/* Achievements Section */
+.achievements-section {
+  margin-top: 30px;
+}
+
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.achievement-badge {
+  background: linear-gradient(145deg, #4CAF50 0%, #2E7D32 100%);
+  border: 3px solid #1B5E20;
+  border-top-color: #81C784;
+  border-left-color: #81C784;
+  color: white;
+  padding: 15px;
+  text-align: center;
+  box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.achievement-icon {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.achievement-text {
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 10px 0;
+  }
+  
+  .dashboard-title {
+    font-size: 16px;
+  }
+  
+  .credits-display-large {
+    padding: 20px;
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .credits-icon-large {
+    margin-right: 0;
+    margin-bottom: 15px;
+  }
+  
+  .credits-number-large {
+    font-size: 28px;
+  }
+  
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  .activities-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .achievements-grid {
+    grid-template-columns: 1fr;
+  }
+}

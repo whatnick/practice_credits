@@ -1,0 +1,7 @@
+# Ignore CDK output and build artifacts
+cdk.out/
+node_modules/
+*.js
+*.d.ts
+*.js.map
+.env

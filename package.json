@@ -1,0 +1,46 @@
+{
+  "name": "practice-credits",
+  "version": "1.0.0",
+  "description": "A full-stack application to track a 10-year-old's pocket money",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "bootstrap": "npm install && npm run install:all",
+    "install:all": "npm install --workspaces",
+    "build": "npm run build --workspaces",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:frontend": "npm run dev --workspace=packages/frontend",
+    "dev:backend": "npm run dev --workspace=packages/backend",
+    "test": "npm run test --workspaces",
+    "lint": "npm run lint --workspaces",
+    "clean": "npm run clean --workspaces && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "concurrently": "^8.0.0",
+    "eslint": "^8.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/whatnick/practice-credits.git"
+  },
+  "keywords": [
+    "pocket-money",
+    "finance",
+    "kids",
+    "react",
+    "nodejs",
+    "aws",
+    "cdk"
+  ],
+  "author": "Tisham Dhar",
+  "license": "MIT"
+}
