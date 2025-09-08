@@ -13,25 +13,27 @@ router.use(authenticateJWT);
 router.use(requireAuth);
 
 // Validation middleware
-const validateRequest = (req: Request, res: Response, next: Function) => {
+const validateRequest = (req: Request, res: Response, next: Function): void => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    return res.status(400).json({
+    res.status(400).json({
       success: false,
       error: 'Validation failed',
       details: errors.array(),
-      timestamp: new Date()
+      timestamp: new Date(),
     } as ApiResponse);
+    return;
   }
   next();
 };
 
 // Add credits (earn credits for completing activity)
-router.post('/',
+router.post(
+  '/',
   [
     body('activityId').isString().notEmpty().withMessage('Activity ID is required'),
     body('credits').optional().isInt({ min: 1 }).withMessage('Credits must be a positive integer'),
-    body('notes').optional().isString().trim()
+    body('notes').optional().isString().trim(),
   ],
   validateRequest,
   async (req: Request, res: Response) => {
@@ -45,25 +47,29 @@ router.post('/',
         success: true,
         data: transaction,
         message: `${transaction.credits} credits earned for ${transaction.activityName}!`,
-        timestamp: new Date()
+        timestamp: new Date(),
       } as ApiResponse);
     } catch (error: any) {
       logger.error('Add credits error:', error);
       res.status(400).json({
         success: false,
         error: error.message || 'Failed to add credits',
-        timestamp: new Date()
+        timestamp: new Date(),
       } as ApiResponse);
     }
-  }
+  },
 );
 
 // Get user's credit transactions
-router.get('/transactions/:userId',
+router.get(
+  '/transactions/:userId',
   [
     param('userId').isUUID().withMessage('Invalid user ID'),
-    query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Limit must be between 1-100'),
-    query('offset').optional().isInt({ min: 0 }).withMessage('Offset must be non-negative')
+    query('limit')
+      .optional()
+      .isInt({ min: 1, max: 100 })
+      .withMessage('Limit must be between 1-100'),
+    query('offset').optional().isInt({ min: 0 }).withMessage('Offset must be non-negative'),
   ],
   requireOwnershipOrAdmin('userId'),
   validateRequest,
@@ -78,24 +84,23 @@ router.get('/transactions/:userId',
       res.json({
         success: true,
         data: transactions,
-        timestamp: new Date()
+        timestamp: new Date(),
       } as ApiResponse);
     } catch (error: any) {
       logger.error('Get user transactions error:', error);
       res.status(500).json({
         success: false,
         error: error.message || 'Failed to get transactions',
-        timestamp: new Date()
+        timestamp: new Date(),
       } as ApiResponse);
     }
-  }
+  },
 );
 
 // Get user's current balance
-router.get('/balance/:userId',
-  [
-    param('userId').isUUID().withMessage('Invalid user ID')
-  ],
+router.get(
+  '/balance/:userId',
+  [param('userId').isUUID().withMessage('Invalid user ID')],
   requireOwnershipOrAdmin('userId'),
   validateRequest,
   async (req: Request, res: Response) => {
@@ -106,44 +111,45 @@ router.get('/balance/:userId',
       res.json({
         success: true,
         data: balance,
-        timestamp: new Date()
+        timestamp: new Date(),
       } as ApiResponse);
     } catch (error: any) {
       logger.error('Get user balance error:', error);
       res.status(500).json({
         success: false,
         error: error.message || 'Failed to get balance',
-        timestamp: new Date()
+        timestamp: new Date(),
       } as ApiResponse);
     }
-  }
+  },
 );
 
 // Get all available activities
-router.get('/activities', async (req: Request, res: Response) => {
+router.get('/activities', async (_req: Request, res: Response): Promise<void> => {
   try {
     const activities = await creditService.getAllActivities();
 
     res.json({
       success: true,
       data: activities,
-      timestamp: new Date()
+      timestamp: new Date(),
     } as ApiResponse);
   } catch (error: any) {
     logger.error('Get activities error:', error);
     res.status(500).json({
       success: false,
       error: error.message || 'Failed to get activities',
-      timestamp: new Date()
+      timestamp: new Date(),
     } as ApiResponse);
   }
 });
 
 // Get user's credit statistics
-router.get('/stats/:userId',
+router.get(
+  '/stats/:userId',
   [
     param('userId').isUUID().withMessage('Invalid user ID'),
-    query('days').optional().isInt({ min: 1, max: 365 }).withMessage('Days must be between 1-365')
+    query('days').optional().isInt({ min: 1, max: 365 }).withMessage('Days must be between 1-365'),
   ],
   requireOwnershipOrAdmin('userId'),
   validateRequest,
@@ -157,17 +163,17 @@ router.get('/stats/:userId',
       res.json({
         success: true,
         data: stats,
-        timestamp: new Date()
+        timestamp: new Date(),
       } as ApiResponse);
     } catch (error: any) {
       logger.error('Get credit stats error:', error);
       res.status(500).json({
         success: false,
         error: error.message || 'Failed to get statistics',
-        timestamp: new Date()
+        timestamp: new Date(),
       } as ApiResponse);
     }
-  }
+  },
 );
 
 export default router;

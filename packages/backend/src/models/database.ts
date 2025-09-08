@@ -2,13 +2,33 @@ import sqlite3 from 'sqlite3';
 import path from 'path';
 import fs from 'fs';
 import { logger } from '../utils/logger';
+import { S3Client, GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
+import { pipeline } from 'stream';
+import { promisify } from 'util';
 
 export class Database {
   private db: sqlite3.Database | null = null;
   private dbPath: string;
+  private s3Client: S3Client | null = null;
+  private s3Bucket?: string;
+  private s3Key?: string;
+  private s3Enabled = false;
 
   constructor(dbPath: string = './data/practice_credits.db') {
-    this.dbPath = dbPath;
+    // If running in Lambda with S3-backed SQLite, prefer /tmp storage
+    const envBucket = process.env.S3_DB_BUCKET;
+    const envKey = process.env.S3_DB_KEY;
+    if (envBucket && envKey) {
+      this.s3Enabled = true;
+      this.s3Bucket = envBucket;
+      this.s3Key = envKey;
+      // Lambda writable dir
+      const filename = path.basename(dbPath || 'practice_credits.db');
+      this.dbPath = path.posix.join('/tmp', filename);
+      this.s3Client = new S3Client({});
+    } else {
+      this.dbPath = dbPath;
+    }
   }
 
   async initialize(): Promise<void> {
@@ -19,22 +39,60 @@ export class Database {
         fs.mkdirSync(dataDir, { recursive: true });
       }
 
+      // If S3 mode, attempt to download the DB to local path
+      if (this.s3Enabled && this.s3Client && this.s3Bucket && this.s3Key) {
+        await this.downloadFromS3IfExists();
+      }
+
       this.db = new sqlite3.Database(this.dbPath);
-      
+
       // Enable foreign keys
       await this.run('PRAGMA foreign_keys = ON');
-      
+
       // Create tables
       await this.createTables();
-      
+
       // Insert default data
       await this.insertDefaultData();
-      
+
       logger.info('Database initialized successfully');
     } catch (error) {
       logger.error('Failed to initialize database:', error);
       throw error;
     }
+  }
+
+  private async downloadFromS3IfExists(): Promise<void> {
+    try {
+      const res = await this.s3Client!.send(
+        new GetObjectCommand({ Bucket: this.s3Bucket!, Key: this.s3Key! }),
+      );
+      const body: any = res.Body;
+      if (!body) return;
+      const streamPipeline = promisify(pipeline);
+      await streamPipeline(body as NodeJS.ReadableStream, fs.createWriteStream(this.dbPath));
+      logger.info(
+        `Downloaded SQLite DB from s3://${this.s3Bucket}/${this.s3Key} to ${this.dbPath}`,
+      );
+    } catch (err: any) {
+      // If object not found, start with empty DB (first run)
+      const code = err?.$metadata?.httpStatusCode || err?.name;
+      if (code === 404 || err?.name === 'NoSuchKey' || err?.Code === 'NoSuchKey') {
+        logger.info('No existing DB found in S3; initializing a new database');
+      } else {
+        logger.error('Error downloading DB from S3', err);
+        throw err;
+      }
+    }
+  }
+
+  private async uploadToS3(): Promise<void> {
+    if (!this.s3Enabled || !this.s3Client || !this.s3Bucket || !this.s3Key) return;
+    const body = fs.readFileSync(this.dbPath);
+    await this.s3Client.send(
+      new PutObjectCommand({ Bucket: this.s3Bucket, Key: this.s3Key, Body: body }),
+    );
+    logger.info(`Uploaded SQLite DB to s3://${this.s3Bucket}/${this.s3Key}`);
   }
 
   private async createTables(): Promise<void> {
@@ -128,7 +186,7 @@ export class Database {
         expires_at DATETIME NOT NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-      )`
+      )`,
     ];
 
     for (const table of tables) {
@@ -144,7 +202,7 @@ export class Database {
       'CREATE INDEX IF NOT EXISTS idx_spending_transactions_user_id ON spending_transactions (user_id)',
       'CREATE INDEX IF NOT EXISTS idx_spending_transactions_status ON spending_transactions (status)',
       'CREATE INDEX IF NOT EXISTS idx_auth_sessions_token ON auth_sessions (token)',
-      'CREATE INDEX IF NOT EXISTS idx_auth_sessions_expires_at ON auth_sessions (expires_at)'
+      'CREATE INDEX IF NOT EXISTS idx_auth_sessions_expires_at ON auth_sessions (expires_at)',
     ];
 
     for (const index of indexes) {
@@ -190,7 +248,7 @@ export class Database {
            COALESCE((SELECT SUM(credits) FROM spending_transactions WHERE user_id = NEW.user_id AND status = 'approved'), 0),
            CURRENT_TIMESTAMP
          );
-       END`
+       END`,
     ];
 
     for (const trigger of triggers) {
@@ -213,7 +271,7 @@ export class Database {
         description: 'Clean the floors like mining dirt blocks!',
         icon: '🧹',
         base_credits: 5,
-        category: 'household'
+        category: 'household',
       },
       {
         id: 'kata',
@@ -221,7 +279,7 @@ export class Database {
         description: 'Train your moves like a warrior!',
         icon: '🥋',
         base_credits: 8,
-        category: 'education'
+        category: 'education',
       },
       {
         id: 'guitar',
@@ -229,7 +287,7 @@ export class Database {
         description: 'Make music like a bard!',
         icon: '🎸',
         base_credits: 10,
-        category: 'extracurricular'
+        category: 'extracurricular',
       },
       {
         id: 'dishes',
@@ -237,7 +295,7 @@ export class Database {
         description: 'Clean the dishes after feasting!',
         icon: '🍽️',
         base_credits: 6,
-        category: 'household'
+        category: 'household',
       },
       {
         id: 'laundry',
@@ -245,7 +303,7 @@ export class Database {
         description: 'Organize your armor and gear!',
         icon: '👕',
         base_credits: 4,
-        category: 'household'
+        category: 'household',
       },
       {
         id: 'ebay',
@@ -253,7 +311,7 @@ export class Database {
         description: 'Trade like a merchant!',
         icon: '💰',
         base_credits: 15,
-        category: 'entrepreneurial'
+        category: 'entrepreneurial',
       },
       {
         id: 'reading',
@@ -261,7 +319,7 @@ export class Database {
         description: 'Gain knowledge like an enchanter!',
         icon: '📚',
         base_credits: 7,
-        category: 'education'
+        category: 'education',
       },
       {
         id: 'homework',
@@ -269,7 +327,7 @@ export class Database {
         description: 'Complete your scholarly quests!',
         icon: '📝',
         base_credits: 12,
-        category: 'education'
+        category: 'education',
       },
       {
         id: 'exercise',
@@ -277,15 +335,22 @@ export class Database {
         description: 'Build strength like a warrior!',
         icon: '💪',
         base_credits: 8,
-        category: 'extracurricular'
-      }
+        category: 'extracurricular',
+      },
     ];
 
     for (const activity of activities) {
       await this.run(
         `INSERT INTO activities (id, name, description, icon, base_credits, category) 
          VALUES (?, ?, ?, ?, ?, ?)`,
-        [activity.id, activity.name, activity.description, activity.icon, activity.base_credits, activity.category]
+        [
+          activity.id,
+          activity.name,
+          activity.description,
+          activity.icon,
+          activity.base_credits,
+          activity.category,
+        ],
       );
     }
 
@@ -295,39 +360,39 @@ export class Database {
         id: 'meals',
         name: 'Meals & Treats',
         description: 'Special meals, snacks, or restaurant visits',
-        icon: '🍔'
+        icon: '🍔',
       },
       {
         id: 'books',
-        name: 'Books & Learning',
-        description: 'Educational books, courses, or learning materials',
-        icon: '📚'
+        name: 'Books & Learning (15pc)',
+        description: 'Books and learning materials (typical: 15 credits)',
+        icon: '📚',
       },
       {
-        id: 'games',
-        name: 'Game Shop Visits',
-        description: 'Video games, board games, or arcade visits',
-        icon: '🎮'
+        id: 'goodgames',
+        name: 'Good Games (4pc)',
+        description: 'Good Games store purchases (typical: 4 credits)',
+        icon: '�',
       },
       {
-        id: 'toys',
-        name: 'Toys & Collectibles',
-        description: 'Action figures, models, or hobby items',
-        icon: '🧸'
+        id: 'computer',
+        name: 'Computer (1500pc)',
+        description: 'Computer or hardware purchases (approx 1500 credits)',
+        icon: '💻',
       },
       {
-        id: 'experiences',
-        name: 'Experiences',
-        description: 'Movies, events, or special activities',
-        icon: '🎬'
-      }
+        id: 'ebay',
+        name: 'Selling on eBay (variable)',
+        description: 'Admin chooses credit reward upon sale',
+        icon: '💰',
+      },
     ];
 
     for (const category of spendingCategories) {
       await this.run(
         `INSERT INTO spending_categories (id, name, description, icon) 
          VALUES (?, ?, ?, ?)`,
-        [category.id, category.name, category.description, category.icon]
+        [category.id, category.name, category.description, category.icon],
       );
     }
 
@@ -340,13 +405,31 @@ export class Database {
         reject(new Error('Database not initialized'));
         return;
       }
-      
-      this.db.run(sql, params, function(err) {
+
+      const self = this;
+      (this.db as sqlite3.Database).run(sql, params, async function (err) {
         if (err) {
           logger.error('Database run error:', { sql, params, error: err });
           reject(err);
         } else {
-          resolve();
+          try {
+            // Heuristic: upload on potential write statements
+            const lowered = sql.trim().toLowerCase();
+            if (
+              lowered.startsWith('insert') ||
+              lowered.startsWith('update') ||
+              lowered.startsWith('delete') ||
+              lowered.startsWith('create') ||
+              lowered.startsWith('drop') ||
+              lowered.startsWith('alter') ||
+              lowered.startsWith('replace')
+            ) {
+              await (self as any).uploadToS3?.();
+            }
+            resolve();
+          } catch (e) {
+            reject(e);
+          }
         }
       });
     });
@@ -358,7 +441,7 @@ export class Database {
         reject(new Error('Database not initialized'));
         return;
       }
-      
+
       this.db.get(sql, params, (err, row) => {
         if (err) {
           logger.error('Database get error:', { sql, params, error: err });
@@ -376,7 +459,7 @@ export class Database {
         reject(new Error('Database not initialized'));
         return;
       }
-      
+
       this.db.all(sql, params, (err, rows) => {
         if (err) {
           logger.error('Database all error:', { sql, params, error: err });
@@ -394,12 +477,17 @@ export class Database {
         resolve();
         return;
       }
-      
-      this.db.close((err) => {
+
+      this.db.close(async (err) => {
         if (err) {
           logger.error('Database close error:', err);
           reject(err);
         } else {
+          try {
+            await this.uploadToS3();
+          } catch (e) {
+            logger.error('Error uploading DB to S3 on close', e);
+          }
           logger.info('Database connection closed');
           resolve();
         }

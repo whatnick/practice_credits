@@ -3,7 +3,7 @@ import { authenticateJWT, requireAuth, requireAdmin } from '../middleware/auth';
 import { userService } from '../services/userService';
 import { creditService } from '../services/creditService';
 import { spendingService } from '../services/spendingService';
-import { ApiResponse, User } from '../types';
+import { ApiResponse } from '../types';
 import logger from '../utils/logger';
 
 const router: Router = Router();
@@ -20,10 +20,10 @@ router.get('/overview', async (req: Request, res: Response) => {
 
     // Get all users
     const users = await userService.getAllUsers(user.id);
-    
+
     // Get pending spending requests
     const pendingSpending = await spendingService.getPendingSpendingRequests(10, 0);
-    
+
     // Get overall statistics
     const creditStats = await creditService.getTransactionStats(user.id, 30);
     const spendingStats = await spendingService.getSpendingStats(undefined, 30);
@@ -31,13 +31,13 @@ router.get('/overview', async (req: Request, res: Response) => {
     // Calculate user summary
     const userSummary = {
       totalUsers: users.length,
-      adminUsers: users.filter(u => u.role === 'admin').length,
-      regularUsers: users.filter(u => u.role === 'user').length,
-      newUsersThisMonth: users.filter(u => {
+      adminUsers: users.filter((u) => u.role === 'admin').length,
+      regularUsers: users.filter((u) => u.role === 'user').length,
+      newUsersThisMonth: users.filter((u) => {
         const monthAgo = new Date();
         monthAgo.setMonth(monthAgo.getMonth() - 1);
         return u.createdAt > monthAgo;
-      }).length
+      }).length,
     };
 
     res.json({
@@ -48,17 +48,17 @@ router.get('/overview', async (req: Request, res: Response) => {
         spending: spendingStats,
         pendingApprovals: {
           count: pendingSpending.length,
-          requests: pendingSpending
-        }
+          requests: pendingSpending,
+        },
       },
-      timestamp: new Date()
+      timestamp: new Date(),
     } as ApiResponse);
   } catch (error: any) {
     logger.error('Admin overview error:', error);
     res.status(500).json({
       success: false,
       error: error.message || 'Failed to get admin overview',
-      timestamp: new Date()
+      timestamp: new Date(),
     } as ApiResponse);
   }
 });
@@ -78,47 +78,48 @@ router.get('/users', async (req: Request, res: Response) => {
           return {
             ...u,
             balance,
-            activityStats: stats.activity
+            activityStats: stats.activity,
           };
         } catch (error) {
           logger.error(`Error getting balance for user ${u.id}:`, error);
           return {
             ...u,
             balance: { totalEarned: 0, totalSpent: 0, currentBalance: 0 },
-            activityStats: { recentTransactions: 0, pendingSpending: 0 }
+            activityStats: { recentTransactions: 0, pendingSpending: 0 },
           };
         }
-      })
+      }),
     );
 
     res.json({
       success: true,
       data: usersWithBalances,
-      timestamp: new Date()
+      timestamp: new Date(),
     } as ApiResponse);
   } catch (error: any) {
     logger.error('Get admin users error:', error);
     res.status(500).json({
       success: false,
       error: error.message || 'Failed to get users',
-      timestamp: new Date()
+      timestamp: new Date(),
     } as ApiResponse);
   }
 });
 
 // Update user role
-router.patch('/users/:userId/role', async (req: Request, res: Response) => {
+router.patch('/users/:userId/role', async (req: Request, res: Response): Promise<void> => {
   try {
     const admin = req.user as any;
     const { userId } = req.params;
     const { role } = req.body;
 
     if (!role || !['admin', 'user'].includes(role)) {
-      return res.status(400).json({
+      res.status(400).json({
         success: false,
         error: 'Invalid role: must be "admin" or "user"',
-        timestamp: new Date()
+        timestamp: new Date(),
       } as ApiResponse);
+      return;
     }
 
     const updatedUser = await userService.updateUserRole(admin.id, userId, role);
@@ -127,15 +128,16 @@ router.patch('/users/:userId/role', async (req: Request, res: Response) => {
       success: true,
       data: updatedUser,
       message: `User role updated to ${role}`,
-      timestamp: new Date()
+      timestamp: new Date(),
     } as ApiResponse);
   } catch (error: any) {
     logger.error('Update user role error:', error);
     res.status(400).json({
       success: false,
       error: error.message || 'Failed to update user role',
-      timestamp: new Date()
+      timestamp: new Date(),
     } as ApiResponse);
+    return;
   }
 });
 
@@ -146,21 +148,21 @@ router.get('/stats', async (req: Request, res: Response) => {
 
     // Get overall credit stats (all users)
     const creditStats = await creditService.getTransactionStats('all', days);
-    
+
     // Get overall spending stats (all users)
     const spendingStats = await spendingService.getSpendingStats(undefined, days);
 
     // Get user growth stats
     const user = req.user as any;
     const allUsers = await userService.getAllUsers(user.id);
-    
+
     const userGrowth = {
       total: allUsers.length,
-      newThisPeriod: allUsers.filter(u => {
+      newThisPeriod: allUsers.filter((u) => {
         const periodStart = new Date();
         periodStart.setDate(periodStart.getDate() - days);
         return u.createdAt > periodStart;
-      }).length
+      }).length,
     };
 
     res.json({
@@ -169,16 +171,16 @@ router.get('/stats', async (req: Request, res: Response) => {
         period: `${days} days`,
         users: userGrowth,
         credits: creditStats,
-        spending: spendingStats
+        spending: spendingStats,
       },
-      timestamp: new Date()
+      timestamp: new Date(),
     } as ApiResponse);
   } catch (error: any) {
     logger.error('Get admin stats error:', error);
     res.status(500).json({
       success: false,
       error: error.message || 'Failed to get system statistics',
-      timestamp: new Date()
+      timestamp: new Date(),
     } as ApiResponse);
   }
 });

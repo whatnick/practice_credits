@@ -2,9 +2,7 @@
   "version": "7.1.4",
   "npmClient": "npm",
   "useWorkspaces": true,
-  "packages": [
-    "packages/*"
-  ],
+  "packages": ["packages/*"],
   "command": {
     "version": {
       "allowBranch": "main",

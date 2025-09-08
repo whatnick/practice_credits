@@ -31,7 +31,7 @@ const renderActivities = () => {
   return render(
     <BrowserRouter>
       <Activities />
-    </BrowserRouter>
+    </BrowserRouter>,
   );
 };
 
@@ -52,12 +52,54 @@ describe('Activities Component', () => {
 
     mockUseCredits.mockReturnValue({
       activities: [
-        { id: 'vacuum', name: 'Vacuuming', icon: '🧹', category: 'household', baseCredits: 5, description: 'Clean the floors like mining dirt blocks!' },
-        { id: 'kata', name: 'Practicing Kata', icon: '🥋', category: 'education', baseCredits: 8, description: 'Train your moves like a warrior!' },
-        { id: 'guitar', name: 'Practicing Guitar', icon: '🎸', category: 'extracurricular', baseCredits: 10, description: 'Make music like a bard!' },
-        { id: 'dishes', name: 'Doing Dishes', icon: '🍽️', category: 'household', baseCredits: 6, description: 'Clean the dishes after feasting!' },
-        { id: 'reading', name: 'Reading Books', icon: '📚', category: 'education', baseCredits: 7, description: 'Gain knowledge like an enchanter!' },
-        { id: 'ebay', name: 'Selling on eBay', icon: '💰', category: 'entrepreneurial', baseCredits: 15, description: 'Trade like a merchant!' },
+        {
+          id: 'vacuum',
+          name: 'Vacuuming',
+          icon: '🧹',
+          category: 'household',
+          baseCredits: 5,
+          description: 'Clean the floors like mining dirt blocks!',
+        },
+        {
+          id: 'kata',
+          name: 'Practicing Kata',
+          icon: '🥋',
+          category: 'education',
+          baseCredits: 8,
+          description: 'Train your moves like a warrior!',
+        },
+        {
+          id: 'guitar',
+          name: 'Practicing Guitar',
+          icon: '🎸',
+          category: 'extracurricular',
+          baseCredits: 10,
+          description: 'Make music like a bard!',
+        },
+        {
+          id: 'dishes',
+          name: 'Doing Dishes',
+          icon: '🍽️',
+          category: 'household',
+          baseCredits: 6,
+          description: 'Clean the dishes after feasting!',
+        },
+        {
+          id: 'reading',
+          name: 'Reading Books',
+          icon: '📚',
+          category: 'education',
+          baseCredits: 7,
+          description: 'Gain knowledge like an enchanter!',
+        },
+        {
+          id: 'ebay',
+          name: 'Selling on eBay',
+          icon: '💰',
+          category: 'entrepreneurial',
+          baseCredits: 15,
+          description: 'Trade like a merchant!',
+        },
       ],
       transactions: [],
       totalCredits: 0,
@@ -110,7 +152,7 @@ describe('Activities Component', () => {
   it('should handle complete activity action', async () => {
     const toast = require('react-hot-toast').toast;
     mockAddTransaction.mockResolvedValue(undefined);
-    
+
     renderActivities();
 
     // Find and click the complete button for vacuuming
@@ -126,14 +168,14 @@ describe('Activities Component', () => {
   it('should handle activity completion with notes', async () => {
     const toast = require('react-hot-toast').toast;
     mockAddTransaction.mockResolvedValue(undefined);
-    
+
     renderActivities();
 
     // Look for "Add Notes" button or input
     const notesInputs = screen.queryAllByPlaceholderText('Add notes (optional)');
     if (notesInputs.length > 0) {
       fireEvent.change(notesInputs[0], { target: { value: 'Cleaned the living room' } });
-      
+
       const completeButtons = screen.getAllByText('Complete');
       fireEvent.click(completeButtons[0]);
 
@@ -146,7 +188,7 @@ describe('Activities Component', () => {
   it('should handle activity completion error', async () => {
     const toast = require('react-hot-toast').toast;
     mockAddTransaction.mockRejectedValue(new Error('Failed to add transaction'));
-    
+
     renderActivities();
 
     const completeButtons = screen.getAllByText('Complete');
@@ -161,7 +203,9 @@ describe('Activities Component', () => {
     renderActivities();
 
     // Check that category headers appear in order
-    const categoryHeaders = screen.getAllByText(/🏠 Household|📚 Education|🎨 Extracurricular|💼 Entrepreneurial/);
+    const categoryHeaders = screen.getAllByText(
+      /🏠 Household|📚 Education|🎨 Extracurricular|💼 Entrepreneurial/,
+    );
     expect(categoryHeaders.length).toBeGreaterThan(0);
   });
 
@@ -208,7 +252,7 @@ describe('Activities Component', () => {
     renderActivities();
 
     const completeButtons = screen.getAllByText('Complete');
-    completeButtons.forEach(button => {
+    completeButtons.forEach((button) => {
       expect(button).toHaveAttribute('type', 'button');
     });
 

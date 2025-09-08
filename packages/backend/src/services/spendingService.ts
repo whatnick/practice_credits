@@ -1,17 +1,24 @@
 import { database } from '../models/database';
-import { SpendingTransaction, CreateSpendingRequest, UpdateSpendingStatusRequest, SpendingCategory } from '../types';
+import {
+  SpendingTransaction,
+  CreateSpendingRequest,
+  UpdateSpendingStatusRequest,
+  SpendingCategory,
+} from '../types';
 import { v4 as uuidv4 } from 'uuid';
 // Import logger without type errors for now
 const logger = console;
 
 export class SpendingService {
-  
-  async createSpendingRequest(userId: string, request: CreateSpendingRequest): Promise<SpendingTransaction> {
+  async createSpendingRequest(
+    userId: string,
+    request: CreateSpendingRequest,
+  ): Promise<SpendingTransaction> {
     try {
       // Get spending category details
       const category = await database.get(
         'SELECT * FROM spending_categories WHERE id = ? AND is_active = 1',
-        [request.categoryId]
+        [request.categoryId],
       );
 
       if (!category) {
@@ -21,10 +28,15 @@ export class SpendingService {
       // Check user balance
       const balance = await database.get(
         'SELECT current_balance FROM user_balances WHERE user_id = ?',
-        [userId]
+        [userId],
       );
 
-      if (!balance || balance.current_balance < request.credits) {
+      const requestedCredits =
+        typeof request.credits === 'number'
+          ? request.credits
+          : this.defaultCreditsForCategory(request.categoryId);
+
+      if (!balance || balance.current_balance < requestedCredits) {
         throw new Error('Insufficient credits for this purchase');
       }
 
@@ -34,10 +46,10 @@ export class SpendingService {
         userId,
         categoryId: request.categoryId,
         categoryName: category.name,
-        credits: request.credits,
+        credits: requestedCredits,
         description: request.description,
         notes: request.notes || undefined,
-        status: 'pending' as const
+        status: 'pending' as const,
       };
 
       await database.run(
@@ -51,16 +63,18 @@ export class SpendingService {
           transaction.credits,
           transaction.description,
           transaction.notes,
-          transaction.status
-        ]
+          transaction.status,
+        ],
       );
 
-      logger.log(`Spending request created: ${transaction.credits} credits for user ${userId} - ${category.name}`);
+      logger.log(
+        `Spending request created: ${transaction.credits} credits for user ${userId} - ${category.name}`,
+      );
 
       return {
         ...transaction,
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
       } as SpendingTransaction;
     } catch (error) {
       logger.error('Error creating spending request:', error);
@@ -69,16 +83,15 @@ export class SpendingService {
   }
 
   async updateSpendingStatus(
-    transactionId: string, 
-    adminId: string, 
-    request: UpdateSpendingStatusRequest
+    transactionId: string,
+    adminId: string,
+    request: UpdateSpendingStatusRequest,
   ): Promise<SpendingTransaction> {
     try {
       // Get the transaction
-      const transaction = await database.get(
-        'SELECT * FROM spending_transactions WHERE id = ?',
-        [transactionId]
-      );
+      const transaction = await database.get('SELECT * FROM spending_transactions WHERE id = ?', [
+        transactionId,
+      ]);
 
       if (!transaction) {
         throw new Error('Spending transaction not found');
@@ -88,12 +101,22 @@ export class SpendingService {
         throw new Error('Transaction has already been processed');
       }
 
+      // Admin may adjust credits on approval for variable categories
+      let newCredits = transaction.credits;
+      if (
+        request.status === 'approved' &&
+        transaction.category_id === 'ebay' &&
+        typeof (request as any).credits === 'number'
+      ) {
+        newCredits = (request as any).credits;
+      }
+
       // Update the transaction
       await database.run(
         `UPDATE spending_transactions 
-         SET status = ?, approved_by = ?, approved_at = CURRENT_TIMESTAMP, notes = ?, updated_at = CURRENT_TIMESTAMP
+         SET status = ?, approved_by = ?, approved_at = CURRENT_TIMESTAMP, notes = ?, credits = ?, updated_at = CURRENT_TIMESTAMP
          WHERE id = ?`,
-        [request.status, adminId, request.notes || transaction.notes, transactionId]
+        [request.status, adminId, request.notes || transaction.notes, newCredits, transactionId],
       );
 
       logger.log(`Spending request ${request.status} by admin ${adminId}: ${transactionId}`);
@@ -101,7 +124,7 @@ export class SpendingService {
       // Get updated transaction
       const updatedTransaction = await database.get(
         'SELECT * FROM spending_transactions WHERE id = ?',
-        [transactionId]
+        [transactionId],
       );
 
       return this.mapDatabaseRowToTransaction(updatedTransaction);
@@ -111,14 +134,31 @@ export class SpendingService {
     }
   }
 
-  async getUserSpendingTransactions(userId: string, limit: number = 50, offset: number = 0): Promise<SpendingTransaction[]> {
+  private defaultCreditsForCategory(categoryId: string): number {
+    switch (categoryId) {
+      case 'books':
+        return 15;
+      case 'goodgames':
+        return 4;
+      case 'computer':
+        return 1500;
+      default:
+        return 1; // minimal default if not specified
+    }
+  }
+
+  async getUserSpendingTransactions(
+    userId: string,
+    limit: number = 50,
+    offset: number = 0,
+  ): Promise<SpendingTransaction[]> {
     try {
       const transactions = await database.all(
         `SELECT * FROM spending_transactions 
          WHERE user_id = ? 
          ORDER BY created_at DESC 
          LIMIT ? OFFSET ?`,
-        [userId, limit, offset]
+        [userId, limit, offset],
       );
 
       return transactions.map(this.mapDatabaseRowToTransaction);
@@ -128,7 +168,10 @@ export class SpendingService {
     }
   }
 
-  async getPendingSpendingRequests(limit: number = 50, offset: number = 0): Promise<SpendingTransaction[]> {
+  async getPendingSpendingRequests(
+    limit: number = 50,
+    offset: number = 0,
+  ): Promise<SpendingTransaction[]> {
     try {
       const transactions = await database.all(
         `SELECT st.*, u.name as user_name, u.email as user_email
@@ -137,13 +180,13 @@ export class SpendingService {
          WHERE st.status = 'pending'
          ORDER BY st.created_at ASC 
          LIMIT ? OFFSET ?`,
-        [limit, offset]
+        [limit, offset],
       );
 
-      return transactions.map(row => ({
+      return transactions.map((row) => ({
         ...this.mapDatabaseRowToTransaction(row),
         userName: row.user_name,
-        userEmail: row.user_email
+        userEmail: row.user_email,
       }));
     } catch (error) {
       logger.error('Error getting pending spending requests:', error);
@@ -154,17 +197,17 @@ export class SpendingService {
   async getAllSpendingCategories(): Promise<SpendingCategory[]> {
     try {
       const categories = await database.all(
-        'SELECT * FROM spending_categories WHERE is_active = 1 ORDER BY name'
+        'SELECT * FROM spending_categories WHERE is_active = 1 ORDER BY name',
       );
 
-      return categories.map(category => ({
+      return categories.map((category) => ({
         id: category.id,
         name: category.name,
         description: category.description,
         icon: category.icon,
         isActive: category.is_active === 1,
         createdAt: new Date(category.created_at),
-        updatedAt: new Date(category.updated_at)
+        updatedAt: new Date(category.updated_at),
       }));
     } catch (error) {
       logger.error('Error getting spending categories:', error);
@@ -203,7 +246,7 @@ export class SpendingService {
         rejectedRequests: stats?.rejected_requests || 0,
         totalSpent: stats?.total_spent || 0,
         avgSpending: Math.round(stats?.avg_spending || 0),
-        period: `${days} days`
+        period: `${days} days`,
       };
     } catch (error) {
       logger.error('Error getting spending stats:', error);
@@ -224,7 +267,7 @@ export class SpendingService {
       approvedAt: row.approved_at ? new Date(row.approved_at) : undefined,
       status: row.status,
       createdAt: new Date(row.created_at),
-      updatedAt: new Date(row.updated_at)
+      updatedAt: new Date(row.updated_at),
     };
   }
 }

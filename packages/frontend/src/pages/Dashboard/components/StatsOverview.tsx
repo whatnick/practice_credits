@@ -8,14 +8,10 @@ interface StatsOverviewProps {
 const StatsOverview: React.FC<StatsOverviewProps> = ({ transactions }) => {
   const today = new Date().toDateString();
   const thisWeek = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-  
-  const todayTransactions = transactions.filter(t => 
-    new Date(t.date).toDateString() === today
-  );
-  
-  const weekTransactions = transactions.filter(t => 
-    new Date(t.date) >= thisWeek
-  );
+
+  const todayTransactions = transactions.filter((t) => new Date(t.date).toDateString() === today);
+
+  const weekTransactions = transactions.filter((t) => new Date(t.date) >= thisWeek);
 
   const todayCredits = todayTransactions.reduce((sum, t) => sum + t.credits, 0);
   const weekCredits = weekTransactions.reduce((sum, t) => sum + t.credits, 0);
@@ -26,26 +22,41 @@ const StatsOverview: React.FC<StatsOverviewProps> = ({ transactions }) => {
       label: 'Today',
       value: todayCredits,
       icon: '☀️',
-      description: 'Credits earned today'
+      description: 'Credits earned today',
     },
     {
       label: 'This Week',
       value: weekCredits,
       icon: '📅',
-      description: 'Credits this week'
+      description: 'Credits this week',
     },
     {
       label: 'Total Activities',
       value: totalActivities,
       icon: '⚡',
-      description: 'Activities completed'
+      description: 'Activities completed',
     },
     {
       label: 'Avg per Day',
-      value: totalActivities > 0 ? Math.round(transactions.reduce((sum, t) => sum + t.credits, 0) / Math.max(1, Math.ceil((Date.now() - new Date(transactions[transactions.length - 1]?.date || Date.now()).getTime()) / (24 * 60 * 60 * 1000)))) : 0,
+      value:
+        totalActivities > 0
+          ? Math.round(
+              transactions.reduce((sum, t) => sum + t.credits, 0) /
+                Math.max(
+                  1,
+                  Math.ceil(
+                    (Date.now() -
+                      new Date(
+                        transactions[transactions.length - 1]?.date || Date.now(),
+                      ).getTime()) /
+                      (24 * 60 * 60 * 1000),
+                  ),
+                ),
+            )
+          : 0,
       icon: '📊',
-      description: 'Average credits daily'
-    }
+      description: 'Average credits daily',
+    },
   ];
 
   return (

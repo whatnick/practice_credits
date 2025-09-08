@@ -10,10 +10,12 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 
 // Basic middleware
-app.use(cors({
-  origin: 'http://localhost:3000',
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: 'http://localhost:3000',
+    credentials: true,
+  }),
+);
 app.use(express.json());
 
 // Initialize database
@@ -24,14 +26,14 @@ async function initializeServer() {
     db = new Database();
     await db.initialize();
     console.log('✅ Database initialized successfully');
-    
+
     // Basic routes
     app.get('/health', (_req, res) => {
-      res.json({ 
-        status: 'ok', 
+      res.json({
+        status: 'ok',
         message: 'Practice Credits Backend API is running!',
         timestamp: new Date(),
-        database: 'connected'
+        database: 'connected',
       });
     });
 
@@ -44,9 +46,9 @@ async function initializeServer() {
           activities: '/api/activities',
           credits: '/api/credits',
           spending: '/api/spending',
-          auth: '/api/auth'
+          auth: '/api/auth',
         },
-        timestamp: new Date()
+        timestamp: new Date(),
       });
     });
 
@@ -58,13 +60,13 @@ async function initializeServer() {
           success: true,
           data: activities,
           count: activities.length,
-          timestamp: new Date()
+          timestamp: new Date(),
         });
       } catch (error: any) {
         res.status(500).json({
           success: false,
           error: error.message,
-          timestamp: new Date()
+          timestamp: new Date(),
         });
       }
     });
@@ -77,43 +79,46 @@ async function initializeServer() {
           success: true,
           data: categories,
           count: categories.length,
-          timestamp: new Date()
+          timestamp: new Date(),
         });
       } catch (error: any) {
         res.status(500).json({
           success: false,
           error: error.message,
-          timestamp: new Date()
+          timestamp: new Date(),
         });
       }
     });
 
     // Basic demo credit earning endpoint
-    app.post('/api/credits/demo', async (req, res) => {
+    app.post('/api/credits/demo', async (req, res): Promise<void> => {
       try {
         const { activityId, amount = 5 } = req.body;
         const userId = 'demo-user';
-        
+
         // Get activity info
-        const activity = await db.get(
-          'SELECT * FROM activities WHERE id = ? AND is_active = 1', 
-          [activityId || 'vacuum']
-        );
-        
+        const activity = await db.get('SELECT * FROM activities WHERE id = ? AND is_active = 1', [
+          activityId || 'vacuum',
+        ]);
+
         if (!activity) {
-          return res.status(404).json({
+          res.status(404).json({
             success: false,
             error: 'Activity not found',
-            timestamp: new Date()
+            timestamp: new Date(),
           });
+          return;
         }
 
         // Insert credit transaction
         const transactionId = Date.now().toString();
-        await db.run(`
+        await db.run(
+          `
           INSERT INTO credit_transactions (id, user_id, activity_id, credits, type, description, created_at, updated_at)
           VALUES (?, ?, ?, ?, 'earn', ?, datetime('now'), datetime('now'))
-        `, [transactionId, userId, activity.id, amount, `Earned credits for ${activity.name}`]);
+        `,
+          [transactionId, userId, activity.id, amount, `Earned credits for ${activity.name}`],
+        );
 
         res.json({
           success: true,
@@ -122,52 +127,58 @@ async function initializeServer() {
             transactionId,
             activityName: activity.name,
             creditsEarned: amount,
-            description: `Earned credits for ${activity.name}`
+            description: `Earned credits for ${activity.name}`,
           },
-          timestamp: new Date()
+          timestamp: new Date(),
         });
       } catch (error: any) {
         res.status(500).json({
           success: false,
           error: error.message,
-          timestamp: new Date()
+          timestamp: new Date(),
         });
       }
     });
 
     // Get user balance (demo)
-    app.get('/api/credits/balance', async (req, res) => {
+    app.get('/api/credits/balance', async (_req, res): Promise<void> => {
       try {
         const userId = 'demo-user';
-        
-        const earned = await db.get(`
+
+        const earned = await db.get(
+          `
           SELECT COALESCE(SUM(credits), 0) as total 
           FROM credit_transactions 
           WHERE user_id = ? AND type = 'earn'
-        `, [userId]);
+        `,
+          [userId],
+        );
 
-        const spent = await db.get(`
+        const spent = await db.get(
+          `
           SELECT COALESCE(SUM(credits), 0) as total 
           FROM credit_transactions 
           WHERE user_id = ? AND type = 'spend'
-        `, [userId]);
+        `,
+          [userId],
+        );
 
         const balance = {
           totalEarned: earned?.total || 0,
           totalSpent: spent?.total || 0,
-          currentBalance: (earned?.total || 0) - (spent?.total || 0)
+          currentBalance: (earned?.total || 0) - (spent?.total || 0),
         };
 
         res.json({
           success: true,
           data: balance,
-          timestamp: new Date()
+          timestamp: new Date(),
         });
       } catch (error: any) {
         res.status(500).json({
           success: false,
           error: error.message,
-          timestamp: new Date()
+          timestamp: new Date(),
         });
       }
     });
@@ -178,7 +189,6 @@ async function initializeServer() {
       console.log(`🌐 API Documentation: http://localhost:${PORT}/api`);
       console.log(`❤️  Health Check: http://localhost:${PORT}/health`);
     });
-
   } catch (error) {
     console.error('❌ Failed to initialize server:', error);
     process.exit(1);

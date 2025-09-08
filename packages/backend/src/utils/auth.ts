@@ -11,7 +11,7 @@ export const generateToken = (user: User): string => {
   const payload: JwtPayload = {
     userId: user.id,
     email: user.email,
-    role: user.role
+    role: user.role,
   };
 
   const secret = process.env.JWT_SECRET;
@@ -20,7 +20,7 @@ export const generateToken = (user: User): string => {
   }
 
   return jwt.sign(payload, secret, {
-    expiresIn: process.env.JWT_EXPIRES_IN || '7d'
+    expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   } as jwt.SignOptions);
 };
 
@@ -29,7 +29,7 @@ export const verifyToken = (token: string): JwtPayload => {
   if (!secret) {
     throw new Error('JWT_SECRET environment variable is required');
   }
-  
+
   return jwt.verify(token, secret) as JwtPayload;
 };
 

@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  background: linear-gradient(135deg, #87CEEB 0%, #98FB98 50%, #F0E68C 100%);
+  background: linear-gradient(135deg, #87ceeb 0%, #98fb98 50%, #f0e68c 100%);
   overflow: hidden;
 }
 
@@ -32,11 +32,11 @@
 }
 
 .block-1 {
-  background: #228B22;
+  background: #228b22;
 }
 
 .block-2 {
-  background: #8B4513;
+  background: #8b4513;
 }
 
 .block-3 {
@@ -44,14 +44,14 @@
 }
 
 .block-4 {
-  background: #4682B4;
+  background: #4682b4;
 }
 
 .login-card {
-  background: linear-gradient(145deg, #F5F5DC 0%, #DDBF94 100%);
-  border: 4px solid #8B7355;
-  border-top-color: #F5DEB3;
-  border-left-color: #F5DEB3;
+  background: linear-gradient(145deg, #f5f5dc 0%, #ddbf94 100%);
+  border: 4px solid #8b7355;
+  border-top-color: #f5deb3;
+  border-left-color: #f5deb3;
   padding: 40px;
   max-width: 500px;
   width: 90%;
@@ -73,7 +73,7 @@
 
 .login-title {
   font-size: 18px;
-  color: #8B4513;
+  color: #8b4513;
   margin-bottom: 10px;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
 }
@@ -96,7 +96,7 @@
   display: block;
   margin-bottom: 8px;
   font-size: 8px;
-  color: #8B4513;
+  color: #8b4513;
   text-transform: uppercase;
   letter-spacing: 1px;
 }
@@ -109,14 +109,14 @@
 }
 
 .demo-accounts {
-  border-top: 3px solid #8B7355;
+  border-top: 3px solid #8b7355;
   padding-top: 20px;
   margin-bottom: 20px;
 }
 
 .demo-title {
   font-size: 8px;
-  color: #8B4513;
+  color: #8b4513;
   text-align: center;
   margin-bottom: 15px;
   text-transform: uppercase;
@@ -136,7 +136,7 @@
 
 .login-footer {
   text-align: center;
-  border-top: 2px solid #8B7355;
+  border-top: 2px solid #8b7355;
   padding-top: 20px;
   font-size: 7px;
   color: #666;
@@ -153,10 +153,10 @@
 }
 
 .feature-item {
-  background: linear-gradient(145deg, #4CAF50 0%, #2E7D32 100%);
-  border: 2px solid #1B5E20;
-  border-top-color: #81C784;
-  border-left-color: #81C784;
+  background: linear-gradient(145deg, #4caf50 0%, #2e7d32 100%);
+  border: 2px solid #1b5e20;
+  border-top-color: #81c784;
+  border-left-color: #81c784;
   color: white;
   padding: 8px 6px;
   font-size: 6px;
@@ -171,19 +171,19 @@
     padding: 30px 20px;
     max-width: 350px;
   }
-  
+
   .login-title {
     font-size: 14px;
   }
-  
+
   .login-icon {
     font-size: 36px;
   }
-  
+
   .demo-buttons {
     grid-template-columns: 1fr;
   }
-  
+
   .feature-list {
     flex-direction: column;
     gap: 5px;
@@ -192,8 +192,13 @@
 
 /* Animation for floating blocks */
 @keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 .login-icon {

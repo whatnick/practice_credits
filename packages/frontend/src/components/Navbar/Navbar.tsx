@@ -16,6 +16,7 @@ const Navbar: React.FC = () => {
   const navItems = [
     { path: '/', label: 'Dashboard', icon: '🏠' },
     { path: '/activities', label: 'Activities', icon: '⚡' },
+    { path: '/spending', label: 'Spending', icon: '🛍️' },
     { path: '/leaderboard', label: 'Leaderboard', icon: '🏆' },
     { path: '/profile', label: 'Profile', icon: '👤' },
   ];
@@ -48,7 +49,7 @@ const Navbar: React.FC = () => {
             <span className="credits-icon">💎</span>
             <span className="credits-amount">{totalCredits}</span>
           </div>
-          
+
           <div className="user-menu">
             <span className="user-name">{user?.name}</span>
             {user?.role === 'admin' && <span className="admin-badge">ADMIN</span>}

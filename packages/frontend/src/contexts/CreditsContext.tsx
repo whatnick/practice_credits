@@ -43,7 +43,7 @@ const defaultActivities: Activity[] = [
     icon: '🧹',
     baseCredits: 5,
     category: 'household',
-    description: 'Clean the floors like mining dirt blocks!'
+    description: 'Clean the floors like mining dirt blocks!',
   },
   {
     id: 'kata',
@@ -51,7 +51,7 @@ const defaultActivities: Activity[] = [
     icon: '🥋',
     baseCredits: 8,
     category: 'extracurricular',
-    description: 'Train your combat skills like fighting mobs!'
+    description: 'Train your combat skills like fighting mobs!',
   },
   {
     id: 'guitar',
@@ -59,7 +59,7 @@ const defaultActivities: Activity[] = [
     icon: '🎸',
     baseCredits: 10,
     category: 'extracurricular',
-    description: 'Create music like note blocks in Minecraft!'
+    description: 'Create music like note blocks in Minecraft!',
   },
   {
     id: 'dishes',
@@ -67,7 +67,7 @@ const defaultActivities: Activity[] = [
     icon: '🍽️',
     baseCredits: 6,
     category: 'household',
-    description: 'Clean dishes like washing tools in a cauldron!'
+    description: 'Clean dishes like washing tools in a cauldron!',
   },
   {
     id: 'laundry',
@@ -75,7 +75,7 @@ const defaultActivities: Activity[] = [
     icon: '👕',
     baseCredits: 4,
     category: 'household',
-    description: 'Hang clothes like organizing your inventory!'
+    description: 'Hang clothes like organizing your inventory!',
   },
   {
     id: 'ebay',
@@ -83,7 +83,7 @@ const defaultActivities: Activity[] = [
     icon: '💰',
     baseCredits: 15,
     category: 'entrepreneurial',
-    description: 'Trade items like a villager merchant!'
+    description: 'Trade items like a villager merchant!',
   },
   {
     id: 'reading',
@@ -91,7 +91,7 @@ const defaultActivities: Activity[] = [
     icon: '📚',
     baseCredits: 7,
     category: 'education',
-    description: 'Gain knowledge like enchanting books!'
+    description: 'Gain knowledge like enchanting books!',
   },
   {
     id: 'homework',
@@ -99,7 +99,7 @@ const defaultActivities: Activity[] = [
     icon: '📝',
     baseCredits: 12,
     category: 'education',
-    description: 'Complete tasks like finishing achievements!'
+    description: 'Complete tasks like finishing achievements!',
   },
   {
     id: 'exercise',
@@ -107,8 +107,8 @@ const defaultActivities: Activity[] = [
     icon: '🏃‍♂️',
     baseCredits: 8,
     category: 'extracurricular',
-    description: 'Stay fit like running from creepers!'
-  }
+    description: 'Stay fit like running from creepers!',
+  },
 ];
 
 export const CreditsProvider: React.FC<CreditsProviderProps> = ({ children }) => {
@@ -140,10 +140,10 @@ export const CreditsProvider: React.FC<CreditsProviderProps> = ({ children }) =>
 
   const addTransaction = async (activityId: string, credits: number, notes?: string) => {
     if (!user) throw new Error('User must be logged in');
-    
+
     setLoading(true);
     try {
-      const activity = activities.find(a => a.id === activityId);
+      const activity = activities.find((a) => a.id === activityId);
       if (!activity) throw new Error('Activity not found');
 
       const newTransaction: Transaction = {
@@ -156,7 +156,7 @@ export const CreditsProvider: React.FC<CreditsProviderProps> = ({ children }) =>
         userId: user.id,
       };
 
-      setTransactions(prev => [newTransaction, ...prev]);
+      setTransactions((prev) => [newTransaction, ...prev]);
     } catch (error) {
       throw error;
     } finally {
@@ -179,11 +179,7 @@ export const CreditsProvider: React.FC<CreditsProviderProps> = ({ children }) =>
     loading,
   };
 
-  return (
-    <CreditsContext.Provider value={value}>
-      {children}
-    </CreditsContext.Provider>
-  );
+  return <CreditsContext.Provider value={value}>{children}</CreditsContext.Provider>;
 };
 
 export const useCredits = () => {

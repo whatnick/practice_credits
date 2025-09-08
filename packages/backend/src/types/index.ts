@@ -103,7 +103,7 @@ export interface CreateCreditTransactionRequest {
 
 export interface CreateSpendingRequest {
   categoryId: string;
-  credits: number;
+  credits?: number;
   description: string;
   notes?: string;
 }
@@ -111,6 +111,7 @@ export interface CreateSpendingRequest {
 export interface UpdateSpendingStatusRequest {
   status: 'approved' | 'rejected';
   notes?: string;
+  credits?: number; // optional admin override on approval (e.g., ebay)
 }
 
 // Extend Express Request and User types globally

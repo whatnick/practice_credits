@@ -42,7 +42,7 @@ const Login: React.FC = () => {
           ))}
         </div>
       </div>
-      
+
       <div className="login-card">
         <div className="login-header">
           <div className="login-icon">⛏️</div>
@@ -52,7 +52,9 @@ const Login: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="login-form">
           <div className="form-group">
-            <label htmlFor="email" className="form-label">Email Address</label>
+            <label htmlFor="email" className="form-label">
+              Email Address
+            </label>
             <input
               type="email"
               id="email"
@@ -65,7 +67,9 @@ const Login: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="password" className="form-label">Password</label>
+            <label htmlFor="password" className="form-label">
+              Password
+            </label>
             <input
               type="password"
               id="password"
@@ -77,11 +81,7 @@ const Login: React.FC = () => {
             />
           </div>
 
-          <button 
-            type="submit" 
-            className="minecraft-btn primary login-btn"
-            disabled={loading}
-          >
+          <button type="submit" className="minecraft-btn primary login-btn" disabled={loading}>
             {loading ? 'Logging in...' : 'Enter World'}
           </button>
         </form>
@@ -89,14 +89,14 @@ const Login: React.FC = () => {
         <div className="demo-accounts">
           <p className="demo-title">Demo Accounts:</p>
           <div className="demo-buttons">
-            <button 
+            <button
               type="button"
               onClick={() => handleDemoLogin('admin')}
               className="minecraft-btn secondary demo-btn"
             >
               👨‍💼 Parent (Admin)
             </button>
-            <button 
+            <button
               type="button"
               onClick={() => handleDemoLogin('kid')}
               className="minecraft-btn secondary demo-btn"

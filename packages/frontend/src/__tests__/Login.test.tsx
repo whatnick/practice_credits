@@ -25,17 +25,17 @@ const renderLogin = () => {
   return render(
     <BrowserRouter>
       <Login />
-    </BrowserRouter>
+    </BrowserRouter>,
   );
 };
 
 describe('Login Component', () => {
   let mockLogin: jest.Mock;
-  
+
   beforeEach(() => {
     mockLocalStorage();
     mockLogin = jest.fn();
-    
+
     mockUseAuth.mockReturnValue({
       user: null,
       login: mockLogin,
@@ -65,7 +65,7 @@ describe('Login Component', () => {
     expect(screen.getByText(/demo accounts/i)).toBeInTheDocument();
     expect(screen.getByText(/admin@test\.com/)).toBeInTheDocument();
     expect(screen.getByText(/kid@test\.com/)).toBeInTheDocument();
-    
+
     // Check for demo account buttons
     const loginButtons = screen.getAllByText(/log in/i);
     expect(loginButtons).toHaveLength(3); // Main login + 2 demo buttons
@@ -119,7 +119,7 @@ describe('Login Component', () => {
     const adminButtons = screen.getAllByText(/log in/i);
     // Find the admin demo login button (should be the second one)
     const adminLoginButton = adminButtons[1];
-    
+
     fireEvent.click(adminLoginButton);
 
     await waitFor(() => {
@@ -134,7 +134,7 @@ describe('Login Component', () => {
     const loginButtons = screen.getAllByText(/log in/i);
     // Find the kid demo login button (should be the third one)
     const kidLoginButton = loginButtons[2];
-    
+
     fireEvent.click(kidLoginButton);
 
     await waitFor(() => {
@@ -154,7 +154,7 @@ describe('Login Component', () => {
     renderLogin();
 
     const loginButtons = screen.getAllByRole('button');
-    loginButtons.forEach(button => {
+    loginButtons.forEach((button) => {
       expect(button).toBeDisabled();
     });
   });
@@ -162,7 +162,7 @@ describe('Login Component', () => {
   it('should handle login error', async () => {
     const toast = require('react-hot-toast').toast;
     mockLogin.mockRejectedValue(new Error('Invalid credentials'));
-    
+
     renderLogin();
 
     const emailInput = screen.getByPlaceholderText(/email/i);
@@ -198,7 +198,7 @@ describe('Login Component', () => {
 
     const form = screen.getByRole('form');
     expect(form).toHaveClass('login-form');
-    
+
     const heading = screen.getByRole('heading', { name: /practice credits/i });
     expect(heading).toHaveClass('title');
   });
@@ -206,12 +206,12 @@ describe('Login Component', () => {
   it('should handle demo account login errors', async () => {
     const toast = require('react-hot-toast').toast;
     mockLogin.mockRejectedValue(new Error('Demo login failed'));
-    
+
     renderLogin();
 
     const loginButtons = screen.getAllByText(/log in/i);
     const adminLoginButton = loginButtons[1];
-    
+
     fireEvent.click(adminLoginButton);
 
     await waitFor(() => {
@@ -238,7 +238,7 @@ describe('Login Component', () => {
     // Check that inputs have proper accessibility attributes
     expect(emailInput).toHaveAttribute('placeholder', 'Email');
     expect(passwordInput).toHaveAttribute('placeholder', 'Password');
-    
+
     // Form should have proper structure for screen readers
     const form = screen.getByRole('form');
     expect(form).toBeInTheDocument();

@@ -5,13 +5,15 @@ import { v4 as uuidv4 } from 'uuid';
 const logger = console;
 
 export class CreditService {
-  
-  async addCredits(userId: string, request: CreateCreditTransactionRequest): Promise<CreditTransaction> {
+  async addCredits(
+    userId: string,
+    request: CreateCreditTransactionRequest,
+  ): Promise<CreditTransaction> {
     try {
       // Get activity details
       const activity = await database.get(
         'SELECT * FROM activities WHERE id = ? AND is_active = 1',
-        [request.activityId]
+        [request.activityId],
       );
 
       if (!activity) {
@@ -27,7 +29,7 @@ export class CreditService {
         credits: request.credits || activity.base_credits,
         type: 'earn',
         description: `Completed activity: ${activity.name}`,
-        notes: request.notes
+        notes: request.notes,
       };
 
       await database.run(
@@ -41,8 +43,8 @@ export class CreditService {
           transaction.credits,
           transaction.type,
           transaction.description,
-          transaction.notes
-        ]
+          transaction.notes,
+        ],
       );
 
       logger.log(`Credits added: ${transaction.credits} for user ${userId} - ${activity.name}`);
@@ -54,14 +56,18 @@ export class CreditService {
     }
   }
 
-  async getUserTransactions(userId: string, limit: number = 50, offset: number = 0): Promise<CreditTransaction[]> {
+  async getUserTransactions(
+    userId: string,
+    limit: number = 50,
+    offset: number = 0,
+  ): Promise<CreditTransaction[]> {
     try {
       const transactions = await database.all(
         `SELECT * FROM credit_transactions 
          WHERE user_id = ? 
          ORDER BY created_at DESC 
          LIMIT ? OFFSET ?`,
-        [userId, limit, offset]
+        [userId, limit, offset],
       );
 
       return transactions.map(this.mapDatabaseRowToTransaction);
@@ -73,16 +79,13 @@ export class CreditService {
 
   async getUserBalance(userId: string): Promise<UserBalance> {
     try {
-      let balance = await database.get(
-        'SELECT * FROM user_balances WHERE user_id = ?',
-        [userId]
-      );
+      let balance = await database.get('SELECT * FROM user_balances WHERE user_id = ?', [userId]);
 
       if (!balance) {
         // Calculate and create balance if it doesn't exist
         const earned = await database.get(
           'SELECT COALESCE(SUM(credits), 0) as total FROM credit_transactions WHERE user_id = ? AND type = "earn"',
-          [userId]
+          [userId],
         );
 
         const spent = await database.get(
@@ -91,7 +94,7 @@ export class CreditService {
             UNION ALL
             SELECT credits FROM spending_transactions WHERE user_id = ? AND status = "approved"
           )`,
-          [userId, userId]
+          [userId, userId],
         );
 
         const totalEarned = earned?.total || 0;
@@ -101,7 +104,7 @@ export class CreditService {
         await database.run(
           `INSERT INTO user_balances (user_id, total_earned, total_spent, current_balance)
            VALUES (?, ?, ?, ?)`,
-          [userId, totalEarned, totalSpent, currentBalance]
+          [userId, totalEarned, totalSpent, currentBalance],
         );
 
         balance = {
@@ -109,7 +112,7 @@ export class CreditService {
           total_earned: totalEarned,
           total_spent: totalSpent,
           current_balance: currentBalance,
-          last_updated: new Date().toISOString()
+          last_updated: new Date().toISOString(),
         };
       }
 
@@ -118,7 +121,7 @@ export class CreditService {
         totalEarned: balance.total_earned,
         totalSpent: balance.total_spent,
         currentBalance: balance.current_balance,
-        lastUpdated: new Date(balance.last_updated)
+        lastUpdated: new Date(balance.last_updated),
       };
     } catch (error) {
       logger.error('Error getting user balance:', error);
@@ -129,10 +132,10 @@ export class CreditService {
   async getAllActivities(): Promise<any[]> {
     try {
       const activities = await database.all(
-        'SELECT * FROM activities WHERE is_active = 1 ORDER BY category, name'
+        'SELECT * FROM activities WHERE is_active = 1 ORDER BY category, name',
       );
 
-      return activities.map(activity => ({
+      return activities.map((activity) => ({
         id: activity.id,
         name: activity.name,
         description: activity.description,
@@ -141,7 +144,7 @@ export class CreditService {
         category: activity.category,
         isActive: activity.is_active === 1,
         createdAt: new Date(activity.created_at),
-        updatedAt: new Date(activity.updated_at)
+        updatedAt: new Date(activity.updated_at),
       }));
     } catch (error) {
       logger.error('Error getting activities:', error);
@@ -162,7 +165,7 @@ export class CreditService {
           AVG(CASE WHEN type = 'earn' THEN credits ELSE NULL END) as avg_earned_per_activity
          FROM credit_transactions 
          WHERE user_id = ? AND created_at >= ?`,
-        [userId, startDate.toISOString()]
+        [userId, startDate.toISOString()],
       );
 
       return {
@@ -170,7 +173,7 @@ export class CreditService {
         totalEarned: stats?.total_earned || 0,
         totalSpent: stats?.total_spent || 0,
         avgEarnedPerActivity: Math.round(stats?.avg_earned_per_activity || 0),
-        period: `${days} days`
+        period: `${days} days`,
       };
     } catch (error) {
       logger.error('Error getting transaction stats:', error);
@@ -189,7 +192,7 @@ export class CreditService {
       description: row.description,
       notes: row.notes,
       createdAt: new Date(row.created_at),
-      updatedAt: new Date(row.updated_at)
+      updatedAt: new Date(row.updated_at),
     };
   }
 }

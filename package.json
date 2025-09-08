@@ -15,14 +15,29 @@
     "dev:backend": "npm run dev --workspace=packages/backend",
     "test": "npm run test --workspaces",
     "lint": "npm run lint --workspaces",
-    "clean": "npm run clean --workspaces && rm -rf node_modules"
+    "lint:fix": "npm run lint:fix --workspaces",
+    "format": "prettier . --write",
+    "prepare": "husky install",
+    "clean": "npm run clean --workspaces && rimraf node_modules"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "concurrently": "^8.0.0",
     "eslint": "^8.0.0",
+    "husky": "^9.0.0",
+    "lint-staged": "^15.2.0",
     "prettier": "^3.0.0",
+    "rimraf": "^5.0.5",
     "typescript": "^5.0.0"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "eslint --fix --ignore-pattern **/__tests__/**",
+      "prettier --write"
+    ],
+    "*.{json,md,css,scss,html,yml,yaml}": [
+      "prettier --write"
+    ]
   },
   "engines": {
     "node": ">=18.0.0",

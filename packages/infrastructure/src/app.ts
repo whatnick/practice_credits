@@ -1,5 +1,8 @@
 import { App } from 'aws-cdk-lib';
-import { PracticeCreditsInfraStack, PracticeCreditsInfraStackProps } from './practice-credits-infra-stack';
+import {
+  PracticeCreditsInfraStack,
+  PracticeCreditsInfraStackProps,
+} from './practice-credits-infra-stack';
 
 const app = new App();
 

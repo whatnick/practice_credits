@@ -31,8 +31,8 @@
     "test:coverage": "react-scripts test --coverage --coverageReporters=text-lcov --watchAll=false",
     "eject": "react-scripts eject",
     "dev": "react-scripts start",
-    "lint": "eslint src --ext .ts,.tsx --fix",
-    "lint:check": "eslint src --ext .ts,.tsx",
+    "lint": "eslint src --ext .ts,.tsx",
+    "lint:fix": "eslint src --ext .ts,.tsx --fix",
     "clean": "rimraf build node_modules"
   },
   "devDependencies": {

@@ -12,7 +12,7 @@ const logFormat = winston.format.combine(
   winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
   winston.format.errors({ stack: true }),
   winston.format.json(),
-  winston.format.prettyPrint()
+  winston.format.prettyPrint(),
 );
 
 const consoleFormat = winston.format.combine(
@@ -21,7 +21,7 @@ const consoleFormat = winston.format.combine(
   winston.format.printf(({ timestamp, level, message, ...meta }) => {
     const metaStr = Object.keys(meta).length ? JSON.stringify(meta, null, 2) : '';
     return `${timestamp} [${level}]: ${message} ${metaStr}`;
-  })
+  }),
 );
 
 export const logger = winston.createLogger({
@@ -33,32 +33,34 @@ export const logger = winston.createLogger({
       filename: path.join(logsDir, 'error.log'),
       level: 'error',
       maxsize: 5242880, // 5MB
-      maxFiles: 5
+      maxFiles: 5,
     }),
     new winston.transports.File({
       filename: path.join(logsDir, 'combined.log'),
       maxsize: 5242880, // 5MB
-      maxFiles: 5
-    })
+      maxFiles: 5,
+    }),
   ],
   exceptionHandlers: [
     new winston.transports.File({
-      filename: path.join(logsDir, 'exceptions.log')
-    })
+      filename: path.join(logsDir, 'exceptions.log'),
+    }),
   ],
   rejectionHandlers: [
     new winston.transports.File({
-      filename: path.join(logsDir, 'rejections.log')
-    })
-  ]
+      filename: path.join(logsDir, 'rejections.log'),
+    }),
+  ],
 });
 
 // Add console transport for development
 if (process.env.NODE_ENV !== 'production') {
-  logger.add(new winston.transports.Console({
-    format: consoleFormat,
-    level: 'debug'
-  }));
+  logger.add(
+    new winston.transports.Console({
+      format: consoleFormat,
+      level: 'debug',
+    }),
+  );
 }
 
 export default logger;

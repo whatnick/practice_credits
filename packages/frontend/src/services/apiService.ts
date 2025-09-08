@@ -6,12 +6,9 @@ class ApiService {
     this.baseURL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:3001/api';
   }
 
-  private async request<T>(
-    endpoint: string,
-    options: RequestInit = {}
-  ): Promise<T> {
+  private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${this.baseURL}${endpoint}`;
-    
+
     const config: RequestInit = {
       headers: {
         'Content-Type': 'application/json',
@@ -53,8 +50,8 @@ class ApiService {
       body: JSON.stringify({
         activityId,
         credits,
-        notes
-      })
+        notes,
+      }),
     });
   }
 
@@ -66,13 +63,13 @@ class ApiService {
   async getUserTransactions(userId?: string, limit = 10, offset = 0) {
     const params = new URLSearchParams({
       limit: limit.toString(),
-      offset: offset.toString()
+      offset: offset.toString(),
     });
-    
-    const endpoint = userId 
+
+    const endpoint = userId
       ? `/credits/transactions/${userId}?${params}`
       : `/credits/transactions?${params}`;
-    
+
     return this.request(endpoint);
   }
 
@@ -81,28 +78,31 @@ class ApiService {
     return this.request('/spending/categories');
   }
 
-  async createSpendingRequest(categoryId: string, credits: number, description: string, notes?: string) {
+  async createSpendingRequest(
+    categoryId: string,
+    credits: number | undefined,
+    description: string,
+    notes?: string,
+  ) {
     return this.request('/spending', {
       method: 'POST',
       body: JSON.stringify({
         categoryId,
         credits,
         description,
-        notes
-      })
+        notes,
+      }),
     });
   }
 
   async getUserSpendingRequests(userId?: string, limit = 10, offset = 0) {
     const params = new URLSearchParams({
       limit: limit.toString(),
-      offset: offset.toString()
+      offset: offset.toString(),
     });
-    
-    const endpoint = userId 
-      ? `/spending/user/${userId}?${params}`
-      : `/spending/user?${params}`;
-    
+
+    const endpoint = userId ? `/spending/user/${userId}?${params}` : `/spending/user?${params}`;
+
     return this.request(endpoint);
   }
 
@@ -111,13 +111,17 @@ class ApiService {
   }
 
   // Admin endpoints
-  async updateSpendingStatus(transactionId: string, status: 'approved' | 'rejected', notes?: string) {
+  async updateSpendingStatus(
+    transactionId: string,
+    status: 'approved' | 'rejected',
+    notes?: string,
+  ) {
     return this.request(`/spending/${transactionId}/status`, {
       method: 'PATCH',
       body: JSON.stringify({
         status,
-        notes
-      })
+        notes,
+      }),
     });
   }
 
@@ -132,7 +136,7 @@ class ApiService {
   async updateUserRole(userId: string, role: 'admin' | 'user') {
     return this.request(`/admin/users/${userId}/role`, {
       method: 'PATCH',
-      body: JSON.stringify({ role })
+      body: JSON.stringify({ role }),
     });
   }
 
@@ -148,7 +152,7 @@ class ApiService {
 
   async logout() {
     return this.request('/auth/logout', {
-      method: 'POST'
+      method: 'POST',
     });
   }
 
@@ -159,7 +163,7 @@ class ApiService {
   async demoLogin(role: 'admin' | 'user' = 'user') {
     return this.request('/auth/demo-login', {
       method: 'POST',
-      body: JSON.stringify({ role })
+      body: JSON.stringify({ role }),
     });
   }
 
@@ -169,8 +173,8 @@ class ApiService {
       method: 'POST',
       body: JSON.stringify({
         activityId,
-        amount
-      })
+        amount,
+      }),
     });
   }
 }

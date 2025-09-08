@@ -17,7 +17,7 @@ const renderNavbar = () => {
   return render(
     <BrowserRouter>
       <Navbar />
-    </BrowserRouter>
+    </BrowserRouter>,
   );
 };
 
@@ -210,7 +210,7 @@ describe('Navbar Component', () => {
     rerender(
       <BrowserRouter>
         <Navbar />
-      </BrowserRouter>
+      </BrowserRouter>,
     );
 
     expect(screen.getByText('Practice Kid')).toBeInTheDocument();

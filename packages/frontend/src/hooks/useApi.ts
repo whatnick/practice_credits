@@ -2,10 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { apiService } from '../services/apiService';
 
 // Generic API hook
-export function useApi<T>(
-  apiCall: () => Promise<any>,
-  dependencies: any[] = []
-) {
+export function useApi<T>(apiCall: () => Promise<any>, dependencies: any[] = []) {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -48,11 +45,17 @@ export function useUserBalance(userId?: string) {
 }
 
 export function useUserTransactions(userId?: string, limit = 10, offset = 0) {
-  return useApi(() => apiService.getUserTransactions(userId, limit, offset), [userId, limit, offset]);
+  return useApi(
+    () => apiService.getUserTransactions(userId, limit, offset),
+    [userId, limit, offset],
+  );
 }
 
 export function useUserSpendingRequests(userId?: string, limit = 10, offset = 0) {
-  return useApi(() => apiService.getUserSpendingRequests(userId, limit, offset), [userId, limit, offset]);
+  return useApi(
+    () => apiService.getUserSpendingRequests(userId, limit, offset),
+    [userId, limit, offset],
+  );
 }
 
 // Actions hooks
@@ -82,25 +85,29 @@ export function useCreateSpendingRequest() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const createSpendingRequest = useCallback(async (
-    categoryId: string,
-    credits: number,
-    description: string,
-    notes?: string
-  ) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const result = await apiService.createSpendingRequest(categoryId, credits, description, notes);
-      return result;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to create spending request';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const createSpendingRequest = useCallback(
+    async (categoryId: string, credits: number, description: string, notes?: string) => {
+      try {
+        setLoading(true);
+        setError(null);
+        const result = await apiService.createSpendingRequest(
+          categoryId,
+          credits,
+          description,
+          notes,
+        );
+        return result;
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : 'Failed to create spending request';
+        setError(errorMessage);
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [],
+  );
 
   return { createSpendingRequest, loading, error };
 }
@@ -122,24 +129,24 @@ export function useUpdateSpendingStatus() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const updateStatus = useCallback(async (
-    transactionId: string,
-    status: 'approved' | 'rejected',
-    notes?: string
-  ) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const result = await apiService.updateSpendingStatus(transactionId, status, notes);
-      return result;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to update spending status';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const updateStatus = useCallback(
+    async (transactionId: string, status: 'approved' | 'rejected', notes?: string) => {
+      try {
+        setLoading(true);
+        setError(null);
+        const result = await apiService.updateSpendingStatus(transactionId, status, notes);
+        return result;
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : 'Failed to update spending status';
+        setError(errorMessage);
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [],
+  );
 
   return { updateStatus, loading, error };
 }

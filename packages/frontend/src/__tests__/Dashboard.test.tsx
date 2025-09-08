@@ -23,14 +23,14 @@ const renderDashboard = () => {
   return render(
     <BrowserRouter>
       <Dashboard />
-    </BrowserRouter>
+    </BrowserRouter>,
   );
 };
 
 describe('Dashboard Component', () => {
   beforeEach(() => {
     mockLocalStorage();
-    
+
     mockUseAuth.mockReturnValue({
       user: mockAdminUser,
       login: jest.fn(),
@@ -41,19 +41,68 @@ describe('Dashboard Component', () => {
 
     mockUseCredits.mockReturnValue({
       activities: [
-        { id: 'vacuum', name: 'Vacuuming', icon: '🧹', category: 'household', baseCredits: 5, description: 'Clean the floors' },
-        { id: 'guitar', name: 'Practicing Guitar', icon: '🎸', category: 'extracurricular', baseCredits: 10, description: 'Play guitar' },
-        { id: 'dishes', name: 'Doing Dishes', icon: '🍽️', category: 'household', baseCredits: 6, description: 'Wash dishes' },
+        {
+          id: 'vacuum',
+          name: 'Vacuuming',
+          icon: '🧹',
+          category: 'household',
+          baseCredits: 5,
+          description: 'Clean the floors',
+        },
+        {
+          id: 'guitar',
+          name: 'Practicing Guitar',
+          icon: '🎸',
+          category: 'extracurricular',
+          baseCredits: 10,
+          description: 'Play guitar',
+        },
+        {
+          id: 'dishes',
+          name: 'Doing Dishes',
+          icon: '🍽️',
+          category: 'household',
+          baseCredits: 6,
+          description: 'Wash dishes',
+        },
       ],
       transactions: [
-        { id: '1', activityId: 'vacuum', activityName: 'Vacuuming', credits: 5, date: '2024-01-01T00:00:00.000Z', userId: mockAdminUser.id },
-        { id: '2', activityId: 'guitar', activityName: 'Guitar', credits: 10, date: '2024-01-02T00:00:00.000Z', userId: mockAdminUser.id },
+        {
+          id: '1',
+          activityId: 'vacuum',
+          activityName: 'Vacuuming',
+          credits: 5,
+          date: '2024-01-01T00:00:00.000Z',
+          userId: mockAdminUser.id,
+        },
+        {
+          id: '2',
+          activityId: 'guitar',
+          activityName: 'Guitar',
+          credits: 10,
+          date: '2024-01-02T00:00:00.000Z',
+          userId: mockAdminUser.id,
+        },
       ],
       totalCredits: 15,
       addTransaction: jest.fn(),
       getTransactionHistory: jest.fn(() => [
-        { id: '2', activityId: 'guitar', activityName: 'Guitar', credits: 10, date: '2024-01-02T00:00:00.000Z', userId: mockAdminUser.id },
-        { id: '1', activityId: 'vacuum', activityName: 'Vacuuming', credits: 5, date: '2024-01-01T00:00:00.000Z', userId: mockAdminUser.id },
+        {
+          id: '2',
+          activityId: 'guitar',
+          activityName: 'Guitar',
+          credits: 10,
+          date: '2024-01-02T00:00:00.000Z',
+          userId: mockAdminUser.id,
+        },
+        {
+          id: '1',
+          activityId: 'vacuum',
+          activityName: 'Vacuuming',
+          credits: 5,
+          date: '2024-01-01T00:00:00.000Z',
+          userId: mockAdminUser.id,
+        },
       ]),
       loading: false,
     });
@@ -106,7 +155,7 @@ describe('Dashboard Component', () => {
   it('should display achievements section', () => {
     renderDashboard();
 
-    expect(screen.getByText('🏆 Today\'s Achievements')).toBeInTheDocument();
+    expect(screen.getByText("🏆 Today's Achievements")).toBeInTheDocument();
     expect(screen.getByText('First Activity')).toBeInTheDocument();
     expect(screen.getByText('On Fire')).toBeInTheDocument();
     expect(screen.getByText('Hard Worker')).toBeInTheDocument();
@@ -223,7 +272,9 @@ describe('Dashboard Component', () => {
   it('should have proper styling classes', () => {
     renderDashboard();
 
-    const dashboardContainer = screen.getByText(`Welcome back, ${mockAdminUser.name}!`).closest('.dashboard-container');
+    const dashboardContainer = screen
+      .getByText(`Welcome back, ${mockAdminUser.name}!`)
+      .closest('.dashboard-container');
     expect(dashboardContainer).toBeInTheDocument();
 
     const creditsOverview = screen.getByText('Total Credits').closest('.credits-overview');

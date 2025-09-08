@@ -10,6 +10,7 @@ import Leaderboard from './pages/Leaderboard/Leaderboard';
 import Profile from './pages/Profile/Profile';
 import Login from './pages/Login/Login';
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute';
+import Spending from './pages/Spending/Spending';
 import './App.css';
 
 function App() {
@@ -52,6 +53,14 @@ function App() {
                     element={
                       <ProtectedRoute>
                         <Profile />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/spending"
+                    element={
+                      <ProtectedRoute>
+                        <Spending />
                       </ProtectedRoute>
                     }
                   />

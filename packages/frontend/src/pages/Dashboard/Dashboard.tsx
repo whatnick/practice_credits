@@ -26,9 +26,7 @@ const Dashboard: React.FC = () => {
         <h1 className="dashboard-title">
           {getGreeting()}, {user?.name}! ⛏️
         </h1>
-        <p className="dashboard-subtitle">
-          Ready to earn some Practice Credits today?
-        </p>
+        <p className="dashboard-subtitle">Ready to earn some Practice Credits today?</p>
       </div>
 
       <div className="credits-overview">
@@ -46,32 +44,22 @@ const Dashboard: React.FC = () => {
 
       <div className="dashboard-grid">
         <div className="activities-section">
-          <h2 className="section-title">
-            ⚡ Quick Activities
-          </h2>
+          <h2 className="section-title">⚡ Quick Activities</h2>
           <div className="activities-grid">
             {topActivities.map((activity) => (
-              <ActivityCard
-                key={activity.id}
-                activity={activity}
-                isQuickAction={true}
-              />
+              <ActivityCard key={activity.id} activity={activity} isQuickAction={true} />
             ))}
           </div>
         </div>
 
         <div className="recent-section">
-          <h2 className="section-title">
-            📜 Recent Activities
-          </h2>
+          <h2 className="section-title">📜 Recent Activities</h2>
           <RecentTransactions transactions={recentTransactions} />
         </div>
       </div>
 
       <div className="achievements-section">
-        <h2 className="section-title">
-          🏆 Today's Achievements
-        </h2>
+        <h2 className="section-title">🏆 Today's Achievements</h2>
         <div className="achievements-grid">
           <div className="achievement-badge">
             <div className="achievement-icon">🌟</div>

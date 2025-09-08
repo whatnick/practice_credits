@@ -310,22 +310,22 @@
   .api-test {
     padding: 10px;
   }
-  
+
   .api-test h1 {
     font-size: 2em;
   }
-  
+
   .activities-grid,
   .categories-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .balance-item {
     flex-direction: column;
     align-items: flex-start;
     gap: 5px;
   }
-  
+
   .status-item {
     flex-direction: column;
     align-items: flex-start;

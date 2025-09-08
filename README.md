@@ -1,11 +1,13 @@
 # Practice Credits - Single Page Application Plan
 
 ## 📋 Project Overview
+
 A full-stack application to track a 10-year-old's pocket money with React frontend, Express backend, hosted on AWS using CDK.
 
 ## 🏗️ Architecture Overview
 
 ### Technology Stack
+
 - **Frontend**: React with TypeScript
 - **Backend**: Express.js with TypeScript
 - **Database**: SQLite stored in S3
@@ -14,6 +16,7 @@ A full-stack application to track a 10-year-old's pocket money with React fronte
 - **Hosting**: Lambda + API Gateway + S3 + CloudFront
 
 ### AWS Architecture
+
 ```
 CloudFront → S3 (Static Assets) → API Gateway → Lambda (Express App) → S3 (SQLite DB)
                                               ↓
@@ -60,6 +63,7 @@ practice-credits/
 ## 🔄 Development Phases
 
 ### Phase 1: Project Setup & Infrastructure (Week 1)
+
 1. **Initialize Monorepo**
    - Set up Lerna/Yarn workspaces
    - Configure TypeScript
@@ -76,12 +80,14 @@ practice-credits/
    - Implement federated authentication
 
 ### Phase 2: Backend Development (Week 2)
+
 1. **Express API Setup**
    - Initialize Express with TypeScript
    - Set up middleware (CORS, auth, logging)
    - Configure SQLite database connection
 
 2. **Database Schema**
+
    ```sql
    -- Users table
    CREATE TABLE users (
@@ -123,6 +129,7 @@ practice-credits/
    - Reporting endpoints
 
 ### Phase 3: Frontend Development (Week 3)
+
 1. **React App Setup**
    - Initialize React with TypeScript
    - Set up routing (React Router)
@@ -142,6 +149,7 @@ practice-credits/
    - Basic animations for engagement
 
 ### Phase 4: Integration & Testing (Week 4)
+
 1. **Integration**
    - Connect frontend to backend APIs
    - Implement authentication flow
@@ -161,10 +169,12 @@ practice-credits/
 ## 🔒 Authentication & Authorization
 
 ### User Roles
+
 - **Admin**: Can view all transactions, add/edit/delete transactions, manage user
 - **User**: Can only view their own transactions (read-only for the 10-year-old)
 
 ### Security Implementation
+
 - Google OAuth for authentication
 - JWT tokens for API authorization
 - Role-based access control
@@ -173,6 +183,7 @@ practice-credits/
 ## 💾 Database Strategy
 
 ### SQLite in S3 Approach
+
 1. **Read Operations**: Download SQLite file from S3, query locally
 2. **Write Operations**: Lock mechanism to prevent conflicts, upload updated file
 3. **Backup Strategy**: Versioned S3 objects for data recovery
@@ -181,6 +192,7 @@ practice-credits/
 ## 🎨 Features Roadmap
 
 ### MVP Features
+
 - [ ] Google authentication
 - [ ] Add/view transactions
 - [ ] Current balance display
@@ -188,6 +200,7 @@ practice-credits/
 - [ ] Simple transaction history
 
 ### Future Enhancements
+
 - [ ] Goal setting and tracking
 - [ ] Allowance automation
 - [ ] Spending insights/charts
@@ -198,11 +211,13 @@ practice-credits/
 ## 🚀 Deployment Strategy
 
 ### Development Environment
+
 - Local development with hot reloading
 - Mock authentication for development
 - Local SQLite file
 
 ### Production Environment
+
 - CloudFront distribution
 - Lambda@Edge for API
 - S3 for static assets and database
@@ -210,6 +225,7 @@ practice-credits/
 - CloudWatch for monitoring
 
 ## 📊 Monitoring & Analytics
+
 - CloudWatch for application logs
 - Error tracking with CloudWatch Alarms
 - Usage analytics for feature adoption
@@ -224,15 +240,16 @@ practice-credits/
    - Google Cloud Console access for OAuth setup
 
 2. **Initial Setup**
+
    ```bash
    # Clone and setup the monorepo
    npm install
    npm run bootstrap
-   
+
    # Deploy infrastructure
    cd packages/infrastructure
    npm run deploy:dev
-   
+
    # Start development servers
    npm run dev
    ```
@@ -251,4 +268,4 @@ practice-credits/
 
 ---
 
-*Last updated: August 23, 2025*
+_Last updated: August 23, 2025_

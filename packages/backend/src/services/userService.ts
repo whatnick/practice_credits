@@ -5,14 +5,13 @@ import { v4 as uuidv4 } from 'uuid';
 const logger = console;
 
 export class UserService {
-  
   async findOrCreateUserFromGoogle(googleProfile: any): Promise<User> {
     try {
       // Try to find existing user
-      let user = await database.get(
-        'SELECT * FROM users WHERE google_id = ? OR email = ?',
-        [googleProfile.id, googleProfile.emails?.[0]?.value]
-      );
+      let user = await database.get('SELECT * FROM users WHERE google_id = ? OR email = ?', [
+        googleProfile.id,
+        googleProfile.emails?.[0]?.value,
+      ]);
 
       if (user) {
         // Update user info if needed
@@ -23,8 +22,8 @@ export class UserService {
           [
             googleProfile.displayName || googleProfile.name?.givenName || 'Unknown',
             googleProfile.photos?.[0]?.value,
-            user.id
-          ]
+            user.id,
+          ],
         );
 
         return this.mapDatabaseRowToUser(user);
@@ -33,7 +32,7 @@ export class UserService {
       // Create new user
       const newUserId = uuidv4();
       const email = googleProfile.emails?.[0]?.value;
-      
+
       // Determine role based on email (you can customize this logic)
       const role = this.determineUserRole(email);
 
@@ -46,15 +45,15 @@ export class UserService {
           email,
           googleProfile.displayName || googleProfile.name?.givenName || 'Unknown',
           googleProfile.photos?.[0]?.value,
-          role
-        ]
+          role,
+        ],
       );
 
       logger.log(`New user created: ${email} with role: ${role}`);
 
       // Get the created user
       user = await database.get('SELECT * FROM users WHERE id = ?', [newUserId]);
-      
+
       return this.mapDatabaseRowToUser(user);
     } catch (error) {
       logger.error('Error finding/creating user from Google:', error);
@@ -98,7 +97,11 @@ export class UserService {
     }
   }
 
-  async updateUserRole(adminUserId: string, targetUserId: string, newRole: 'admin' | 'user'): Promise<User> {
+  async updateUserRole(
+    adminUserId: string,
+    targetUserId: string,
+    newRole: 'admin' | 'user',
+  ): Promise<User> {
     try {
       // Verify admin permissions
       const admin = await this.getUserById(adminUserId);
@@ -111,10 +114,10 @@ export class UserService {
         throw new Error('Cannot change your own role');
       }
 
-      await database.run(
-        'UPDATE users SET role = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
-        [newRole, targetUserId]
-      );
+      await database.run('UPDATE users SET role = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [
+        newRole,
+        targetUserId,
+      ]);
 
       const updatedUser = await this.getUserById(targetUserId);
       if (!updatedUser) {
@@ -122,7 +125,7 @@ export class UserService {
       }
 
       logger.log(`User role updated: ${updatedUser.email} -> ${newRole} by admin ${admin.email}`);
-      
+
       return updatedUser;
     } catch (error) {
       logger.error('Error updating user role:', error);
@@ -138,16 +141,13 @@ export class UserService {
       }
 
       // Get user balance
-      const balance = await database.get(
-        'SELECT * FROM user_balances WHERE user_id = ?',
-        [userId]
-      );
+      const balance = await database.get('SELECT * FROM user_balances WHERE user_id = ?', [userId]);
 
       // Get recent activity count
       const recentActivity = await database.get(
         `SELECT COUNT(*) as count FROM credit_transactions 
          WHERE user_id = ? AND created_at >= date('now', '-7 days')`,
-        [userId]
+        [userId],
       );
 
       // Get spending requests count
@@ -157,7 +157,7 @@ export class UserService {
           SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) as approved,
           SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) as rejected
          FROM spending_transactions WHERE user_id = ?`,
-        [userId]
+        [userId],
       );
 
       return {
@@ -167,23 +167,25 @@ export class UserService {
           email: user.email,
           role: user.role,
           avatar: user.avatar,
-          createdAt: user.createdAt
+          createdAt: user.createdAt,
         },
-        balance: balance ? {
-          totalEarned: balance.total_earned,
-          totalSpent: balance.total_spent,
-          currentBalance: balance.current_balance
-        } : {
-          totalEarned: 0,
-          totalSpent: 0,
-          currentBalance: 0
-        },
+        balance: balance
+          ? {
+              totalEarned: balance.total_earned,
+              totalSpent: balance.total_spent,
+              currentBalance: balance.current_balance,
+            }
+          : {
+              totalEarned: 0,
+              totalSpent: 0,
+              currentBalance: 0,
+            },
         activity: {
           recentTransactions: recentActivity?.count || 0,
           pendingSpending: spendingRequests?.pending || 0,
           approvedSpending: spendingRequests?.approved || 0,
-          rejectedSpending: spendingRequests?.rejected || 0
-        }
+          rejectedSpending: spendingRequests?.rejected || 0,
+        },
       };
     } catch (error) {
       logger.error('Error getting user stats:', error);
@@ -196,7 +198,7 @@ export class UserService {
     // For now, make specific emails admin
     const adminEmails = [
       'admin@test.com',
-      'parent@example.com'
+      'parent@example.com',
       // Add more admin emails as needed
     ];
 
@@ -212,7 +214,7 @@ export class UserService {
       avatar: row.avatar,
       role: row.role,
       createdAt: new Date(row.created_at),
-      updatedAt: new Date(row.updated_at)
+      updatedAt: new Date(row.updated_at),
     };
   }
 }

@@ -3,14 +3,11 @@ import path from 'path';
 
 export default async function globalTeardown() {
   console.log('Cleaning up test environment...');
-  
+
   // Clean up test databases
-  const testDbFiles = [
-    './data/test.db',
-    './data/integration-test.db'
-  ];
-  
-  testDbFiles.forEach(dbFile => {
+  const testDbFiles = ['./data/test.db', './data/integration-test.db'];
+
+  testDbFiles.forEach((dbFile) => {
     const fullPath = path.resolve(__dirname, '../../', dbFile);
     if (fs.existsSync(fullPath)) {
       try {
@@ -21,6 +18,6 @@ export default async function globalTeardown() {
       }
     }
   });
-  
+
   console.log('Test environment cleanup complete');
 }

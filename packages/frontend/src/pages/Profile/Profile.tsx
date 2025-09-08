@@ -12,24 +12,28 @@ const Profile: React.FC = () => {
   if (!user) return null;
 
   const totalActivities = transactions.length;
-  const activitiesThisWeek = transactions.filter(t => 
-    new Date(t.date) >= new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+  const activitiesThisWeek = transactions.filter(
+    (t) => new Date(t.date) >= new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
   ).length;
-  
-  const averageCreditsPerActivity = totalActivities > 0 ? Math.round(totalCredits / totalActivities) : 0;
-  
-  const favoriteActivity = transactions.reduce((acc, transaction) => {
-    acc[transaction.activityName] = (acc[transaction.activityName] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
-  
-  const topActivity = Object.entries(favoriteActivity)
-    .sort(([,a], [,b]) => b - a)[0]?.[0] || 'None yet';
+
+  const averageCreditsPerActivity =
+    totalActivities > 0 ? Math.round(totalCredits / totalActivities) : 0;
+
+  const favoriteActivity = transactions.reduce(
+    (acc, transaction) => {
+      acc[transaction.activityName] = (acc[transaction.activityName] || 0) + 1;
+      return acc;
+    },
+    {} as Record<string, number>,
+  );
+
+  const topActivity =
+    Object.entries(favoriteActivity).sort(([, a], [, b]) => b - a)[0]?.[0] || 'None yet';
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: '📊' },
     { id: 'history', label: 'History', icon: '📜' },
-    { id: 'achievements', label: 'Badges', icon: '🏆' }
+    { id: 'achievements', label: 'Badges', icon: '🏆' },
   ] as const;
 
   const achievements = [
@@ -39,7 +43,7 @@ const Profile: React.FC = () => {
       description: 'Completed your first practice activity',
       icon: '🌟',
       earned: totalActivities > 0,
-      earnedDate: transactions[transactions.length - 1]?.date
+      earnedDate: transactions[transactions.length - 1]?.date,
     },
     {
       id: 'five_activities',
@@ -47,7 +51,7 @@ const Profile: React.FC = () => {
       description: 'Completed 5 practice activities',
       icon: '⚡',
       earned: totalActivities >= 5,
-      earnedDate: transactions[Math.max(0, transactions.length - 5)]?.date
+      earnedDate: transactions[Math.max(0, transactions.length - 5)]?.date,
     },
     {
       id: 'ten_activities',
@@ -55,7 +59,7 @@ const Profile: React.FC = () => {
       description: 'Completed 10 practice activities',
       icon: '⚔️',
       earned: totalActivities >= 10,
-      earnedDate: transactions[Math.max(0, transactions.length - 10)]?.date
+      earnedDate: transactions[Math.max(0, transactions.length - 10)]?.date,
     },
     {
       id: 'fifty_credits',
@@ -63,7 +67,7 @@ const Profile: React.FC = () => {
       description: 'Earned 50 total credits',
       icon: '💎',
       earned: totalCredits >= 50,
-      earnedDate: totalCredits >= 50 ? new Date().toISOString() : undefined
+      earnedDate: totalCredits >= 50 ? new Date().toISOString() : undefined,
     },
     {
       id: 'hundred_credits',
@@ -71,7 +75,7 @@ const Profile: React.FC = () => {
       description: 'Earned 100 total credits',
       icon: '👑',
       earned: totalCredits >= 100,
-      earnedDate: totalCredits >= 100 ? new Date().toISOString() : undefined
+      earnedDate: totalCredits >= 100 ? new Date().toISOString() : undefined,
     },
     {
       id: 'weekly_warrior',
@@ -79,21 +83,19 @@ const Profile: React.FC = () => {
       description: 'Completed 5 activities this week',
       icon: '🔥',
       earned: activitiesThisWeek >= 5,
-      earnedDate: activitiesThisWeek >= 5 ? new Date().toISOString() : undefined
-    }
+      earnedDate: activitiesThisWeek >= 5 ? new Date().toISOString() : undefined,
+    },
   ];
 
-  const earnedAchievements = achievements.filter(a => a.earned);
-  const lockedAchievements = achievements.filter(a => !a.earned);
+  const earnedAchievements = achievements.filter((a) => a.earned);
+  const lockedAchievements = achievements.filter((a) => !a.earned);
 
   return (
     <div className="profile-container">
       {/* Profile Header */}
       <div className="profile-header minecraft-card">
         <div className="profile-avatar-section">
-          <div className="profile-avatar">
-            {user.role === 'admin' ? '👨‍💼' : '👶'}
-          </div>
+          <div className="profile-avatar">{user.role === 'admin' ? '👨‍💼' : '👶'}</div>
           <div className="profile-info">
             <h1 className="profile-name">{user.name}</h1>
             <div className="profile-role">
@@ -196,7 +198,7 @@ const Profile: React.FC = () => {
                       <span>{totalCredits}/100</span>
                     </div>
                     <div className="progress-bar">
-                      <div 
+                      <div
                         className="progress-fill"
                         style={{ width: `${Math.min(100, (totalCredits / 100) * 100)}%` }}
                       />
@@ -208,7 +210,7 @@ const Profile: React.FC = () => {
                       <span>{totalActivities}/25</span>
                     </div>
                     <div className="progress-bar">
-                      <div 
+                      <div
                         className="progress-fill"
                         style={{ width: `${Math.min(100, (totalActivities / 25) * 100)}%` }}
                       />
@@ -226,7 +228,7 @@ const Profile: React.FC = () => {
               <h2>Activity History</h2>
               <p>Your complete practice journey</p>
             </div>
-            
+
             {transactions.length === 0 ? (
               <div className="empty-history minecraft-card">
                 <div className="empty-icon">📜</div>
@@ -242,9 +244,7 @@ const Profile: React.FC = () => {
                     </div>
                     <div className="history-activity">
                       <h4>{transaction.activityName}</h4>
-                      {transaction.notes && (
-                        <p className="history-notes">{transaction.notes}</p>
-                      )}
+                      {transaction.notes && <p className="history-notes">{transaction.notes}</p>}
                     </div>
                     <div className="history-credits">
                       <span className="credits-icon">💎</span>

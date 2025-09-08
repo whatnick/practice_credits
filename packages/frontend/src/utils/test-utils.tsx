@@ -9,18 +9,14 @@ const AllTheProviders = ({ children }: { children: React.ReactNode }) => {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <CreditsProvider>
-          {children}
-        </CreditsProvider>
+        <CreditsProvider>{children}</CreditsProvider>
       </AuthProvider>
     </BrowserRouter>
   );
 };
 
-const customRender = (
-  ui: ReactElement,
-  options?: Omit<RenderOptions, 'wrapper'>
-) => render(ui, { wrapper: AllTheProviders, ...options });
+const customRender = (ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>) =>
+  render(ui, { wrapper: AllTheProviders, ...options });
 
 export * from '@testing-library/react';
 export { customRender as render };
@@ -48,7 +44,7 @@ export const mockTransactions = [
     credits: 5,
     date: new Date().toISOString(),
     userId: '2',
-    notes: 'Living room and bedroom'
+    notes: 'Living room and bedroom',
   },
   {
     id: '2',
@@ -65,13 +61,13 @@ export const mockTransactions = [
     credits: 6,
     date: new Date(Date.now() - 172800000).toISOString(), // 2 days ago
     userId: '2',
-  }
+  },
 ];
 
 // Helper function to mock localStorage
 export const mockLocalStorage = (data: Record<string, string> = {}) => {
   const store = { ...data };
-  
+
   jest.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => store[key] || null);
   jest.spyOn(Storage.prototype, 'setItem').mockImplementation((key, value) => {
     store[key] = value;
@@ -80,11 +76,11 @@ export const mockLocalStorage = (data: Record<string, string> = {}) => {
     delete store[key];
   });
   jest.spyOn(Storage.prototype, 'clear').mockImplementation(() => {
-    Object.keys(store).forEach(key => delete store[key]);
+    Object.keys(store).forEach((key) => delete store[key]);
   });
 
   return store;
 };
 
 // Helper to wait for async updates
-export const waitForAsync = () => new Promise(resolve => setTimeout(resolve, 0));
+export const waitForAsync = () => new Promise((resolve) => setTimeout(resolve, 0));

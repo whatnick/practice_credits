@@ -29,9 +29,7 @@ const RecentTransactions: React.FC<RecentTransactionsProps> = ({ transactions })
               <div className="transaction-date">
                 {format(new Date(transaction.date), 'MMM dd, HH:mm')}
               </div>
-              {transaction.notes && (
-                <div className="transaction-notes">{transaction.notes}</div>
-              )}
+              {transaction.notes && <div className="transaction-notes">{transaction.notes}</div>}
             </div>
             <div className="transaction-credits">
               <span className="credits-icon">💎</span>

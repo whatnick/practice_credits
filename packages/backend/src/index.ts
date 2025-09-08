@@ -28,26 +28,28 @@ const logger = console;
 app.set('trust proxy', 1);
 
 // Security middleware
-app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      styleSrc: ["'self'", "'unsafe-inline'"],
-      scriptSrc: ["'self'"],
-      imgSrc: ["'self'", "data:", "https:"],
-      connectSrc: ["'self'"]
-    }
-  }
-}));
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        scriptSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:', 'https:'],
+        connectSrc: ["'self'"],
+      },
+    },
+  }),
+);
 
 // CORS configuration
 const corsOptions = {
   origin: function (origin: any, callback: any) {
     const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || ['http://localhost:3000'];
-    
+
     // Allow requests with no origin (like mobile apps or Postman)
     if (!origin) return callback(null, true);
-    
+
     if (allowedOrigins.indexOf(origin) !== -1) {
       callback(null, true);
     } else {
@@ -56,7 +58,7 @@ const corsOptions = {
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization']
+  allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization'],
 };
 
 app.use(cors(corsOptions));
@@ -71,16 +73,18 @@ if (process.env.NODE_ENV !== 'test') {
 }
 
 // Session configuration
-app.use(session({
-  secret: process.env.SESSION_SECRET || 'your-session-secret',
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    secure: process.env.NODE_ENV === 'production',
-    httpOnly: true,
-    maxAge: 24 * 60 * 60 * 1000 // 24 hours
-  }
-}));
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || 'your-session-secret',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: process.env.NODE_ENV === 'production',
+      httpOnly: true,
+      maxAge: 24 * 60 * 60 * 1000, // 24 hours
+    },
+  }),
+);
 
 // Passport configuration
 app.use(passport.initialize());
@@ -100,7 +104,7 @@ app.use((req, res, next) => {
   }
 
   const clientData = rateLimit.get(clientIP);
-  
+
   if (now > clientData.resetTime) {
     rateLimit.set(clientIP, { count: 1, resetTime: now + windowMs });
     return next();
@@ -111,7 +115,7 @@ app.use((req, res, next) => {
       success: false,
       error: 'Too many requests',
       retryAfter: Math.ceil((clientData.resetTime - now) / 1000),
-      timestamp: new Date()
+      timestamp: new Date(),
     } as ApiResponse);
   }
 
@@ -135,7 +139,7 @@ app.get('/health', (_req, res) => {
     message: 'Practice Credits API is running',
     timestamp: new Date(),
     environment: process.env.NODE_ENV || 'development',
-    version: '1.0.0'
+    version: '1.0.0',
   } as ApiResponse);
 });
 
@@ -150,14 +154,14 @@ app.get('/api', (_req, res) => {
         'GET /api/auth/google/callback': 'Google OAuth callback',
         'GET /api/auth/me': 'Get current user info',
         'POST /api/auth/logout': 'Logout user',
-        'POST /api/auth/demo-login': 'Demo login (dev only)'
+        'POST /api/auth/demo-login': 'Demo login (dev only)',
       },
       credits: {
         'POST /api/credits': 'Add credits for completed activity',
         'GET /api/credits/transactions/:userId': 'Get user credit transactions',
         'GET /api/credits/balance/:userId': 'Get user credit balance',
         'GET /api/credits/activities': 'Get all activities',
-        'GET /api/credits/stats/:userId': 'Get user credit statistics'
+        'GET /api/credits/stats/:userId': 'Get user credit statistics',
       },
       spending: {
         'POST /api/spending': 'Create spending request',
@@ -165,10 +169,10 @@ app.get('/api', (_req, res) => {
         'GET /api/spending/pending': 'Get pending spending requests (admin)',
         'PATCH /api/spending/:transactionId/status': 'Update spending status (admin)',
         'GET /api/spending/categories': 'Get spending categories',
-        'GET /api/spending/stats/:userId?': 'Get spending statistics'
-      }
+        'GET /api/spending/stats/:userId?': 'Get spending statistics',
+      },
     },
-    timestamp: new Date()
+    timestamp: new Date(),
   } as ApiResponse);
 });
 
@@ -177,18 +181,18 @@ app.use('*', (_req, res) => {
   res.status(404).json({
     success: false,
     error: 'Endpoint not found',
-    timestamp: new Date()
+    timestamp: new Date(),
   } as ApiResponse);
 });
 
 // Global error handler
 app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   logger.error('Unhandled error:', err);
-  
+
   res.status(500).json({
     success: false,
     error: process.env.NODE_ENV === 'development' ? err.message : 'Internal server error',
-    timestamp: new Date()
+    timestamp: new Date(),
   } as ApiResponse);
 });
 
@@ -221,7 +225,6 @@ const startServer = async () => {
         process.exit(0);
       });
     });
-
   } catch (error) {
     logger.error('Failed to start server:', error);
     process.exit(1);

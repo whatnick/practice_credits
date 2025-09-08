@@ -2,15 +2,15 @@ import { creditService } from '../../services/creditService';
 import fs from 'fs';
 import path from 'path';
 
-// Mock the database module  
+// Mock the database module
 jest.mock('../../models/database', () => ({
   database: {
     get: jest.fn(),
     all: jest.fn(),
     run: jest.fn(),
     initialize: jest.fn(),
-    close: jest.fn()
-  }
+    close: jest.fn(),
+  },
 }));
 
 // Get the mocked database after mocking
@@ -21,14 +21,14 @@ describe('CreditService', () => {
 
   beforeEach(async () => {
     process.env.NODE_ENV = 'test';
-    
+
     // Clear all mocks
     jest.clearAllMocks();
   });
 
   afterEach(async () => {
     jest.clearAllMocks();
-    
+
     if (fs.existsSync(testDbPath)) {
       fs.unlinkSync(testDbPath);
     }
@@ -40,18 +40,20 @@ describe('CreditService', () => {
       const request = {
         activityId: 'vacuum',
         credits: 15,
-        notes: 'Test vacuum'
+        notes: 'Test vacuum',
       };
 
       // Mock database responses
       mockDatabase.get
-        .mockResolvedValueOnce({ // Activity lookup
+        .mockResolvedValueOnce({
+          // Activity lookup
           id: request.activityId,
           name: 'Vacuuming',
           base_credits: 10,
-          is_active: 1
+          is_active: 1,
         })
-        .mockResolvedValueOnce({ // Transaction lookup after insert
+        .mockResolvedValueOnce({
+          // Transaction lookup after insert
           id: expect.any(String),
           user_id: userId,
           activity_id: request.activityId,
@@ -61,11 +63,11 @@ describe('CreditService', () => {
           description: 'Credit earned',
           notes: request.notes,
           created_at: expect.any(String),
-          updated_at: expect.any(String)
+          updated_at: expect.any(String),
         });
 
       mockDatabase.run.mockResolvedValue(undefined);
-      
+
       const result = await creditService.addCredits(userId, request);
 
       expect(result).toBeDefined();
@@ -73,7 +75,13 @@ describe('CreditService', () => {
       expect(result.activityName).toBe('Vacuuming');
       expect(mockDatabase.run).toHaveBeenCalledWith(
         expect.stringContaining('INSERT INTO credit_transactions'),
-        expect.arrayContaining([expect.any(String), userId, request.activityId, request.credits, 'earn'])
+        expect.arrayContaining([
+          expect.any(String),
+          userId,
+          request.activityId,
+          request.credits,
+          'earn',
+        ]),
       );
     });
 
@@ -82,14 +90,12 @@ describe('CreditService', () => {
       const request = {
         activityId: 'invalid-activity',
         credits: 15,
-        notes: 'Test invalid activity'
+        notes: 'Test invalid activity',
       };
 
       mockDatabase.get.mockResolvedValue(null); // Activity not found
 
-      await expect(
-        creditService.addCredits(userId, request)
-      ).rejects.toThrow('Activity not found');
+      await expect(creditService.addCredits(userId, request)).rejects.toThrow('Activity not found');
     });
 
     test('should use base credits when not specified', async () => {
@@ -97,7 +103,7 @@ describe('CreditService', () => {
       const request = {
         activityId: 'vacuum',
         credits: 0, // Will use base credits
-        notes: 'Test base credits'
+        notes: 'Test base credits',
       };
 
       mockDatabase.get
@@ -105,9 +111,10 @@ describe('CreditService', () => {
           id: request.activityId,
           name: 'Vacuuming',
           base_credits: 25,
-          is_active: 1
+          is_active: 1,
         })
-        .mockResolvedValueOnce({ // Transaction lookup after insert
+        .mockResolvedValueOnce({
+          // Transaction lookup after insert
           id: expect.any(String),
           user_id: userId,
           activity_id: request.activityId,
@@ -117,11 +124,11 @@ describe('CreditService', () => {
           description: 'Credit earned',
           notes: request.notes,
           created_at: expect.any(String),
-          updated_at: expect.any(String)
+          updated_at: expect.any(String),
         });
 
       mockDatabase.run.mockResolvedValue(undefined);
-      
+
       const result = await creditService.addCredits(userId, request);
 
       expect(result.credits).toBe(25); // Should use base_credits
@@ -131,7 +138,7 @@ describe('CreditService', () => {
   describe('getUserBalance', () => {
     test('should return user balance', async () => {
       const userId = 'test-user-123';
-      
+
       mockDatabase.get
         .mockResolvedValueOnce(null) // No existing balance record
         .mockResolvedValueOnce({ total: 50 }) // Total earned
@@ -146,19 +153,19 @@ describe('CreditService', () => {
         totalEarned: 50,
         totalSpent: 20,
         currentBalance: 30,
-        lastUpdated: expect.any(Date)
+        lastUpdated: expect.any(Date),
       });
 
       expect(mockDatabase.get).toHaveBeenCalledTimes(3);
       expect(mockDatabase.get).toHaveBeenCalledWith(
         expect.stringContaining('SUM(credits)'),
-        expect.arrayContaining([userId])
+        expect.arrayContaining([userId]),
       );
     });
 
     test('should handle user with no transactions', async () => {
       const userId = 'new-user-123';
-      
+
       mockDatabase.get
         .mockResolvedValueOnce(null) // No existing balance record
         .mockResolvedValueOnce({ total: 0 }) // No earnings
@@ -173,7 +180,7 @@ describe('CreditService', () => {
         totalEarned: 0,
         totalSpent: 0,
         currentBalance: 0,
-        lastUpdated: expect.any(Date)
+        lastUpdated: expect.any(Date),
       });
     });
   });
@@ -192,7 +199,7 @@ describe('CreditService', () => {
           description: 'Test transaction',
           notes: null,
           created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
         },
         {
           id: 'trans-2',
@@ -204,8 +211,8 @@ describe('CreditService', () => {
           description: 'Test transaction',
           notes: null,
           created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        }
+          updated_at: new Date().toISOString(),
+        },
       ];
 
       mockDatabase.all.mockResolvedValue(mockTransactions);
@@ -216,7 +223,7 @@ describe('CreditService', () => {
       expect(result[0].id).toBe('trans-1');
       expect(mockDatabase.all).toHaveBeenCalledWith(
         expect.stringContaining('SELECT'),
-        expect.arrayContaining([userId, 10, 0])
+        expect.arrayContaining([userId, 10, 0]),
       );
     });
   });

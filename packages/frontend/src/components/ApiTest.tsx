@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
-import { useActivities, useUserBalance, useDemoCredits, useSpendingCategories } from '../hooks/useApi';
+import {
+  useActivities,
+  useUserBalance,
+  useDemoCredits,
+  useSpendingCategories,
+} from '../hooks/useApi';
 import './ApiTest.css';
 
 interface Activity {
@@ -30,9 +35,23 @@ const ApiTest: React.FC = () => {
   const [message, setMessage] = useState<string>('');
 
   // API hooks
-  const { data: activities, loading: activitiesLoading, error: activitiesError, refetch: refetchActivities } = useActivities();
-  const { data: balance, loading: balanceLoading, error: balanceError, refetch: refetchBalance } = useUserBalance();
-  const { data: categories, loading: categoriesLoading, error: categoriesError } = useSpendingCategories();
+  const {
+    data: activities,
+    loading: activitiesLoading,
+    error: activitiesError,
+    refetch: refetchActivities,
+  } = useActivities();
+  const {
+    data: balance,
+    loading: balanceLoading,
+    error: balanceError,
+    refetch: refetchBalance,
+  } = useUserBalance();
+  const {
+    data: categories,
+    loading: categoriesLoading,
+    error: categoriesError,
+  } = useSpendingCategories();
   const { addDemoCredits, loading: addingCredits, error: addCreditsError } = useDemoCredits();
 
   const handleAddCredits = async () => {
@@ -44,11 +63,13 @@ const ApiTest: React.FC = () => {
     try {
       const result = await addDemoCredits(selectedActivity, creditsToAdd);
       setMessage(`Success! Added ${creditsToAdd} credits for ${selectedActivity}`);
-      
+
       // Refetch balance to show updated credits
       refetchBalance();
     } catch (error) {
-      setMessage('Failed to add credits: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setMessage(
+        'Failed to add credits: ' + (error instanceof Error ? error.message : 'Unknown error'),
+      );
     }
   };
 
@@ -58,20 +79,24 @@ const ApiTest: React.FC = () => {
       const data = await response.json();
       setMessage('Backend connection successful: ' + JSON.stringify(data));
     } catch (error) {
-      setMessage('Backend connection failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setMessage(
+        'Backend connection failed: ' + (error instanceof Error ? error.message : 'Unknown error'),
+      );
     }
   };
 
   return (
     <div className="api-test">
       <h1>🧪 Practice Credits API Test</h1>
-      
+
       {/* Connection Test */}
       <div className="section">
         <h2>Backend Connection Test</h2>
         <button onClick={testBackendConnection}>Test Backend Connection</button>
         {message && (
-          <div className={`message ${message.includes('successful') ? 'success' : message.includes('Failed') ? 'error' : ''}`}>
+          <div
+            className={`message ${message.includes('successful') ? 'success' : message.includes('Failed') ? 'error' : ''}`}
+          >
             {message}
           </div>
         )}
@@ -115,8 +140,8 @@ const ApiTest: React.FC = () => {
         ) : activities ? (
           <div className="activities-grid">
             {(activities as Activity[]).map((activity) => (
-              <div 
-                key={activity.id} 
+              <div
+                key={activity.id}
                 className={`activity-card ${selectedActivity === activity.id ? 'selected' : ''}`}
                 onClick={() => setSelectedActivity(activity.id)}
               >
@@ -146,15 +171,16 @@ const ApiTest: React.FC = () => {
             >
               <>
                 <option value="">Select an activity</option>
-                {activities && (activities as Activity[]).map((activity) => (
-                  <option key={activity.id} value={activity.id}>
-                    {activity.icon} {activity.name} ({activity.base_credits} credits)
-                  </option>
-                ))}
+                {activities &&
+                  (activities as Activity[]).map((activity) => (
+                    <option key={activity.id} value={activity.id}>
+                      {activity.icon} {activity.name} ({activity.base_credits} credits)
+                    </option>
+                  ))}
               </>
             </select>
           </div>
-          
+
           <div className="form-group">
             <label htmlFor="credits-input">Credits to Add:</label>
             <input
@@ -166,18 +192,16 @@ const ApiTest: React.FC = () => {
               max="100"
             />
           </div>
-          
-          <button 
+
+          <button
             onClick={handleAddCredits}
             disabled={addingCredits || !selectedActivity}
             className="add-credits-btn"
           >
             {addingCredits ? 'Adding Credits...' : 'Add Credits'}
           </button>
-          
-          {addCreditsError && (
-            <div className="error">Error: {addCreditsError}</div>
-          )}
+
+          {addCreditsError && <div className="error">Error: {addCreditsError}</div>}
         </div>
       </div>
 

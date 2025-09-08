@@ -16,7 +16,7 @@ const Leaderboard: React.FC = () => {
       activitiesCompleted: transactions.length,
       streak: 5,
       rank: 1,
-      avatar: '👶'
+      avatar: '👶',
     },
     {
       id: '2',
@@ -25,7 +25,7 @@ const Leaderboard: React.FC = () => {
       activitiesCompleted: 23,
       streak: 3,
       rank: 2,
-      avatar: '🎓'
+      avatar: '🎓',
     },
     {
       id: '3',
@@ -34,7 +34,7 @@ const Leaderboard: React.FC = () => {
       activitiesCompleted: 19,
       streak: 7,
       rank: 3,
-      avatar: '⭐'
+      avatar: '⭐',
     },
     {
       id: '4',
@@ -43,27 +43,35 @@ const Leaderboard: React.FC = () => {
       activitiesCompleted: 15,
       streak: 2,
       rank: 4,
-      avatar: '🏆'
-    }
+      avatar: '🏆',
+    },
   ];
 
-  const currentUserData = leaderboardData.find(p => p.name === user?.name) || leaderboardData[0];
+  const currentUserData = leaderboardData.find((p) => p.name === user?.name) || leaderboardData[0];
 
   const getRankColor = (rank: number) => {
     switch (rank) {
-      case 1: return '#FFD700'; // Gold
-      case 2: return '#C0C0C0'; // Silver
-      case 3: return '#CD7F32'; // Bronze
-      default: return '#8B4513'; // Default brown
+      case 1:
+        return '#FFD700'; // Gold
+      case 2:
+        return '#C0C0C0'; // Silver
+      case 3:
+        return '#CD7F32'; // Bronze
+      default:
+        return '#8B4513'; // Default brown
     }
   };
 
   const getRankIcon = (rank: number) => {
     switch (rank) {
-      case 1: return '👑';
-      case 2: return '🥈';
-      case 3: return '🥉';
-      default: return '🏅';
+      case 1:
+        return '👑';
+      case 2:
+        return '🥈';
+      case 3:
+        return '🥉';
+      default:
+        return '🏅';
     }
   };
 
@@ -71,14 +79,15 @@ const Leaderboard: React.FC = () => {
     <div className="leaderboard-container">
       <div className="leaderboard-header">
         <h1 className="page-title">🏆 Practice Leaderboard</h1>
-        <p className="page-subtitle">
-          See how you stack up against other practice champions!
-        </p>
+        <p className="page-subtitle">See how you stack up against other practice champions!</p>
       </div>
 
       {/* Current User Highlight */}
       <div className="current-user-card minecraft-card">
-        <div className="user-rank-badge" style={{ backgroundColor: getRankColor(currentUserData.rank) }}>
+        <div
+          className="user-rank-badge"
+          style={{ backgroundColor: getRankColor(currentUserData.rank) }}
+        >
           <span className="rank-icon">{getRankIcon(currentUserData.rank)}</span>
           <span className="rank-number">#{currentUserData.rank}</span>
         </div>
@@ -110,7 +119,7 @@ const Leaderboard: React.FC = () => {
       {/* Full Leaderboard */}
       <div className="leaderboard-list">
         <h2 className="section-title">🌟 Top Performers</h2>
-        
+
         <div className="leaderboard-items">
           {leaderboardData.map((player, index) => (
             <div
@@ -120,10 +129,7 @@ const Leaderboard: React.FC = () => {
               }`}
             >
               <div className="player-rank">
-                <div 
-                  className="rank-badge"
-                  style={{ backgroundColor: getRankColor(player.rank) }}
-                >
+                <div className="rank-badge" style={{ backgroundColor: getRankColor(player.rank) }}>
                   <span className="rank-icon-small">{getRankIcon(player.rank)}</span>
                   <span className="rank-text">#{player.rank}</span>
                 </div>
@@ -155,11 +161,11 @@ const Leaderboard: React.FC = () => {
 
               <div className="player-progress">
                 <div className="progress-bar">
-                  <div 
+                  <div
                     className="progress-fill"
-                    style={{ 
-                      width: `${(player.totalCredits / Math.max(...leaderboardData.map(p => p.totalCredits))) * 100}%`,
-                      backgroundColor: getRankColor(player.rank)
+                    style={{
+                      width: `${(player.totalCredits / Math.max(...leaderboardData.map((p) => p.totalCredits))) * 100}%`,
+                      backgroundColor: getRankColor(player.rank),
                     }}
                   />
                 </div>

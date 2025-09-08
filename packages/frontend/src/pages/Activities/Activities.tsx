@@ -16,7 +16,7 @@ const Activities: React.FC = () => {
       return;
     }
 
-    const activity = activities.find(a => a.id === activityId);
+    const activity = activities.find((a) => a.id === activityId);
     if (!activity) return;
 
     try {
@@ -33,31 +33,34 @@ const Activities: React.FC = () => {
     household: '#8B4513',
     education: '#4CAF50',
     extracurricular: '#FF9800',
-    entrepreneurial: '#FFD700'
+    entrepreneurial: '#FFD700',
   };
 
   const categoryIcons = {
     household: '🏠',
     education: '📚',
     extracurricular: '⚡',
-    entrepreneurial: '💰'
+    entrepreneurial: '💰',
   };
 
-  const groupedActivities = activities.reduce((acc, activity) => {
-    if (!acc[activity.category]) {
-      acc[activity.category] = [];
-    }
-    acc[activity.category].push(activity);
-    return acc;
-  }, {} as Record<string, typeof activities>);
+  const groupedActivities = activities.reduce(
+    (acc, activity) => {
+      if (!acc[activity.category]) {
+        acc[activity.category] = [];
+      }
+      acc[activity.category].push(activity);
+      return acc;
+    },
+    {} as Record<string, typeof activities>,
+  );
 
   return (
     <div className="activities-container">
       <div className="activities-header">
         <h1 className="page-title">⚡ Practice Activities</h1>
         <p className="page-subtitle">
-          {user?.role === 'admin' 
-            ? 'Click on activities to award credits!' 
+          {user?.role === 'admin'
+            ? 'Click on activities to award credits!'
             : 'Here are all the ways you can earn Practice Credits!'}
         </p>
       </div>
@@ -90,7 +93,7 @@ const Activities: React.FC = () => {
               </span>
               {category.charAt(0).toUpperCase() + category.slice(1)} Activities
             </h2>
-            
+
             <div className="activities-grid">
               {categoryActivities.map((activity) => (
                 <div
@@ -105,25 +108,23 @@ const Activities: React.FC = () => {
                   }}
                   style={{
                     borderLeftColor: categoryColors[category as keyof typeof categoryColors],
-                    borderLeftWidth: '6px'
+                    borderLeftWidth: '6px',
                   }}
                 >
                   <div className="activity-header">
-                    <div className="activity-icon">
-                      {activity.icon}
-                    </div>
+                    <div className="activity-icon">{activity.icon}</div>
                     <div className="activity-info">
                       <h3 className="activity-name">{activity.name}</h3>
                       <p className="activity-description">{activity.description}</p>
                     </div>
                   </div>
-                  
+
                   <div className="activity-footer">
                     <div className="activity-credits">
                       <span className="credits-icon">💎</span>
                       <span className="credits-value">{activity.baseCredits}</span>
                     </div>
-                    
+
                     {user?.role === 'admin' && (
                       <button
                         className="minecraft-btn primary add-credit-btn"

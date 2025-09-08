@@ -1,0 +1,88 @@
+.spending-container {
+  padding: 16px;
+}
+.spending-title {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 16px;
+  margin: 8px 0;
+}
+.spending-subtitle {
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+.error-banner {
+  background: #7a1f1f;
+  color: #fff;
+  border: 2px solid #4e0f0f;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+.notes-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.notes-input {
+  flex: 1;
+  padding: 6px;
+  border: 2px solid #654321;
+  background: #f7efe3;
+}
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.quick-card {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-start;
+  border: 3px solid #654321;
+  background: #d6c2a1;
+  padding: 12px;
+  cursor: pointer;
+}
+.quick-card:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.quick-icon {
+  font-size: 20px;
+}
+.quick-label {
+  font-weight: 700;
+}
+.quick-credits {
+  font-size: 12px;
+  color: #333;
+}
+.admin-amount {
+  margin: 12px 0;
+}
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.category-card {
+  display: flex;
+  gap: 10px;
+  border: 3px solid #654321;
+  background: #efe2cb;
+  padding: 12px;
+  align-items: center;
+  cursor: pointer;
+}
+.category-icon {
+  font-size: 20px;
+}
+.category-name {
+  font-weight: 700;
+}
+.category-desc {
+  font-size: 12px;
+  color: #333;
+}

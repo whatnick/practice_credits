@@ -7,23 +7,19 @@ import { mockLocalStorage, mockAdminUser, mockKidUser } from '../utils/test-util
 // Test component to access AuthContext
 const TestAuthComponent = () => {
   const { user, login, logout, loading, isAuthenticated } = useAuth();
-  
+
   return (
     <div>
       <div data-testid="loading">{loading ? 'loading' : 'not-loading'}</div>
-      <div data-testid="authenticated">{isAuthenticated ? 'authenticated' : 'not-authenticated'}</div>
+      <div data-testid="authenticated">
+        {isAuthenticated ? 'authenticated' : 'not-authenticated'}
+      </div>
       <div data-testid="user-name">{user?.name || 'no-user'}</div>
       <div data-testid="user-role">{user?.role || 'no-role'}</div>
-      <button 
-        data-testid="login-admin" 
-        onClick={() => login('admin@test.com', 'admin')}
-      >
+      <button data-testid="login-admin" onClick={() => login('admin@test.com', 'admin')}>
         Login Admin
       </button>
-      <button 
-        data-testid="login-kid" 
-        onClick={() => login('kid@test.com', 'kid')}
-      >
+      <button data-testid="login-kid" onClick={() => login('kid@test.com', 'kid')}>
         Login Kid
       </button>
       <button data-testid="logout" onClick={logout}>
@@ -48,7 +44,7 @@ describe('AuthContext', () => {
     render(
       <AuthProvider>
         <TestAuthComponent />
-      </AuthProvider>
+      </AuthProvider>,
     );
 
     expect(screen.getByTestId('loading')).toHaveTextContent('not-loading');
@@ -61,7 +57,7 @@ describe('AuthContext', () => {
     render(
       <AuthProvider>
         <TestAuthComponent />
-      </AuthProvider>
+      </AuthProvider>,
     );
 
     const loginButton = screen.getByTestId('login-admin');
@@ -81,7 +77,7 @@ describe('AuthContext', () => {
     render(
       <AuthProvider>
         <TestAuthComponent />
-      </AuthProvider>
+      </AuthProvider>,
     );
 
     const loginButton = screen.getByTestId('login-kid');
@@ -100,16 +96,13 @@ describe('AuthContext', () => {
     render(
       <AuthProvider>
         <TestAuthComponent />
-      </AuthProvider>
+      </AuthProvider>,
     );
 
     const TestInvalidLogin = () => {
       const { login } = useAuth();
       return (
-        <button 
-          data-testid="invalid-login"
-          onClick={() => login('invalid@test.com', 'invalid')}
-        >
+        <button data-testid="invalid-login" onClick={() => login('invalid@test.com', 'invalid')}>
           Invalid Login
         </button>
       );
@@ -117,7 +110,7 @@ describe('AuthContext', () => {
 
     render(<TestInvalidLogin />);
     const invalidLoginButton = screen.getByTestId('invalid-login');
-    
+
     // This should throw an error (invalid credentials)
     await expect(async () => {
       fireEvent.click(invalidLoginButton);
@@ -131,7 +124,7 @@ describe('AuthContext', () => {
     render(
       <AuthProvider>
         <TestAuthComponent />
-      </AuthProvider>
+      </AuthProvider>,
     );
 
     // First login
@@ -153,11 +146,11 @@ describe('AuthContext', () => {
   it('should restore user from localStorage on initialization', async () => {
     // Pre-populate localStorage
     localStorageStore['practiceCreditsUser'] = JSON.stringify(mockAdminUser);
-    
+
     render(
       <AuthProvider>
         <TestAuthComponent />
-      </AuthProvider>
+      </AuthProvider>,
     );
 
     // Should automatically load user from localStorage
@@ -173,11 +166,11 @@ describe('AuthContext', () => {
   it('should handle corrupted localStorage data gracefully', async () => {
     // Set invalid JSON in localStorage
     localStorageStore['practiceCreditsUser'] = 'invalid-json-{';
-    
+
     render(
       <AuthProvider>
         <TestAuthComponent />
-      </AuthProvider>
+      </AuthProvider>,
     );
 
     await waitFor(() => {
@@ -193,7 +186,7 @@ describe('AuthContext', () => {
     render(
       <AuthProvider>
         <TestAuthComponent />
-      </AuthProvider>
+      </AuthProvider>,
     );
 
     const loginButton = screen.getByTestId('login-kid');
@@ -212,7 +205,7 @@ describe('AuthContext', () => {
     render(
       <AuthProvider>
         <TestAuthComponent />
-      </AuthProvider>
+      </AuthProvider>,
     );
 
     // Login first

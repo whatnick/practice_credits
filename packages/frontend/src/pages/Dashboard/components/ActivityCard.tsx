@@ -30,21 +30,19 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ activity, isQuickAction = f
   return (
     <div className="activity-card minecraft-card">
       <div className="activity-header">
-        <div className="activity-icon">
-          {activity.icon}
-        </div>
+        <div className="activity-icon">{activity.icon}</div>
         <div className="activity-info">
           <h4 className="activity-name">{activity.name}</h4>
           <p className="activity-description">{activity.description}</p>
         </div>
       </div>
-      
+
       <div className="activity-footer">
         <div className="activity-credits">
           <span className="credits-icon">💎</span>
           <span className="credits-value">{activity.baseCredits}</span>
         </div>
-        
+
         {isQuickAction && user?.role === 'admin' && (
           <button
             className="minecraft-btn primary quick-add-btn"

@@ -7,49 +7,40 @@ import { mockLocalStorage, mockAdminUser, mockTransactions } from '../utils/test
 
 // Test component to access CreditsContext
 const TestCreditsComponent = () => {
-  const { 
-    activities, 
-    transactions, 
-    totalCredits, 
-    addTransaction, 
-    getTransactionHistory, 
-    loading 
-  } = useCredits();
-  
+  const { activities, transactions, totalCredits, addTransaction, getTransactionHistory, loading } =
+    useCredits();
+
   return (
     <div>
       <div data-testid="loading">{loading ? 'loading' : 'not-loading'}</div>
       <div data-testid="total-credits">{totalCredits}</div>
       <div data-testid="activities-count">{activities.length}</div>
       <div data-testid="transactions-count">{transactions.length}</div>
-      
+
       <div data-testid="activities-list">
-        {activities.map(activity => (
+        {activities.map((activity) => (
           <div key={activity.id} data-testid={`activity-${activity.id}`}>
             {activity.name} - {activity.baseCredits} credits
           </div>
         ))}
       </div>
-      
+
       <div data-testid="transactions-list">
-        {getTransactionHistory().map(transaction => (
+        {getTransactionHistory().map((transaction) => (
           <div key={transaction.id} data-testid={`transaction-${transaction.id}`}>
             {transaction.activityName} - {transaction.credits} credits
           </div>
         ))}
       </div>
-      
-      <button 
+
+      <button
         data-testid="add-vacuum-transaction"
         onClick={() => addTransaction('vacuum', 5, 'Test cleaning')}
       >
         Add Vacuum Transaction
       </button>
-      
-      <button 
-        data-testid="add-guitar-transaction"
-        onClick={() => addTransaction('guitar', 10)}
-      >
+
+      <button data-testid="add-guitar-transaction" onClick={() => addTransaction('guitar', 10)}>
         Add Guitar Transaction
       </button>
     </div>
@@ -57,7 +48,13 @@ const TestCreditsComponent = () => {
 };
 
 // Wrapper component with auth context
-const TestWrapper = ({ children, user = mockAdminUser }: { children: React.ReactNode; user?: any }) => {
+const TestWrapper = ({
+  children,
+  user = mockAdminUser,
+}: {
+  children: React.ReactNode;
+  user?: any;
+}) => {
   // Mock the AuthProvider to provide a user
   const MockAuthProvider = ({ children }: { children: React.ReactNode }) => {
     const mockAuthValue = {
@@ -67,18 +64,16 @@ const TestWrapper = ({ children, user = mockAdminUser }: { children: React.React
       loading: false,
       isAuthenticated: !!user,
     };
-    
+
     // Mock the useAuth hook to return our mock values
     jest.spyOn(require('../contexts/AuthContext'), 'useAuth').mockReturnValue(mockAuthValue);
-    
+
     return <div>{children}</div>;
   };
 
   return (
     <MockAuthProvider>
-      <CreditsProvider>
-        {children}
-      </CreditsProvider>
+      <CreditsProvider>{children}</CreditsProvider>
     </MockAuthProvider>
   );
 };
@@ -98,7 +93,7 @@ describe('CreditsContext', () => {
     render(
       <TestWrapper>
         <TestCreditsComponent />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     expect(screen.getByTestId('loading')).toHaveTextContent('not-loading');
@@ -111,18 +106,22 @@ describe('CreditsContext', () => {
     render(
       <TestWrapper>
         <TestCreditsComponent />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     // Check that default activities are loaded
     expect(screen.getByTestId('activity-vacuum')).toHaveTextContent('Vacuuming - 5 credits');
-    expect(screen.getByTestId('activity-guitar')).toHaveTextContent('Practicing Guitar - 10 credits');
+    expect(screen.getByTestId('activity-guitar')).toHaveTextContent(
+      'Practicing Guitar - 10 credits',
+    );
     expect(screen.getByTestId('activity-dishes')).toHaveTextContent('Doing Dishes - 6 credits');
     expect(screen.getByTestId('activity-kata')).toHaveTextContent('Practicing Kata - 8 credits');
     expect(screen.getByTestId('activity-laundry')).toHaveTextContent('Hanging Clothes - 4 credits');
     expect(screen.getByTestId('activity-ebay')).toHaveTextContent('Selling on eBay - 15 credits');
     expect(screen.getByTestId('activity-reading')).toHaveTextContent('Reading Books - 7 credits');
-    expect(screen.getByTestId('activity-homework')).toHaveTextContent('Doing Homework - 12 credits');
+    expect(screen.getByTestId('activity-homework')).toHaveTextContent(
+      'Doing Homework - 12 credits',
+    );
     expect(screen.getByTestId('activity-exercise')).toHaveTextContent('Exercise - 8 credits');
   });
 
@@ -130,7 +129,7 @@ describe('CreditsContext', () => {
     render(
       <TestWrapper>
         <TestCreditsComponent />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     const addButton = screen.getByTestId('add-vacuum-transaction');
@@ -148,7 +147,7 @@ describe('CreditsContext', () => {
     render(
       <TestWrapper>
         <TestCreditsComponent />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     // Add vacuum transaction (5 credits)
@@ -174,7 +173,7 @@ describe('CreditsContext', () => {
     render(
       <TestWrapper>
         <TestCreditsComponent />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     const addButton = screen.getByTestId('add-vacuum-transaction');
@@ -192,7 +191,7 @@ describe('CreditsContext', () => {
     const TestInvalidActivity = () => {
       const { addTransaction } = useCredits();
       return (
-        <button 
+        <button
           data-testid="invalid-activity"
           onClick={() => addTransaction('invalid-activity', 5)}
         >
@@ -207,14 +206,14 @@ describe('CreditsContext', () => {
           <TestCreditsComponent />
           <TestInvalidActivity />
         </div>
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     const invalidButton = screen.getByTestId('invalid-activity');
-    
+
     // Should handle the error gracefully
     fireEvent.click(invalidButton);
-    
+
     await waitFor(() => {
       // Total credits should remain 0 since invalid activity shouldn't be added
       expect(screen.getByTestId('total-credits')).toHaveTextContent('0');
@@ -225,11 +224,11 @@ describe('CreditsContext', () => {
   it('should load transactions from localStorage', async () => {
     // Pre-populate localStorage with transactions
     localStorageStore[`transactions_${mockAdminUser.id}`] = JSON.stringify(mockTransactions);
-    
+
     render(
       <TestWrapper>
         <TestCreditsComponent />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     await waitFor(() => {
@@ -244,7 +243,7 @@ describe('CreditsContext', () => {
     render(
       <TestWrapper>
         <TestCreditsComponent />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     const addButton = screen.getByTestId('add-vacuum-transaction');
@@ -287,13 +286,13 @@ describe('CreditsContext', () => {
         credits: 6,
         date: '2024-01-02T00:00:00.000Z',
         userId: mockAdminUser.id,
-      }
+      },
     ]);
 
     render(
       <TestWrapper>
         <TestCreditsComponent />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     await waitFor(() => {
@@ -302,7 +301,7 @@ describe('CreditsContext', () => {
 
     const transactionsList = screen.getByTestId('transactions-list');
     const transactionElements = transactionsList.querySelectorAll('[data-testid^="transaction-"]');
-    
+
     // Should be sorted by date descending (most recent first)
     expect(transactionElements[0]).toHaveTextContent('Guitar - 10 credits');
     expect(transactionElements[1]).toHaveTextContent('Dishes - 6 credits');
@@ -313,7 +312,7 @@ describe('CreditsContext', () => {
     render(
       <TestWrapper user={null}>
         <TestCreditsComponent />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     expect(screen.getByTestId('total-credits')).toHaveTextContent('0');
@@ -323,11 +322,11 @@ describe('CreditsContext', () => {
   it('should handle corrupted localStorage data', async () => {
     // Set invalid JSON in localStorage
     localStorageStore[`transactions_${mockAdminUser.id}`] = 'invalid-json-{';
-    
+
     render(
       <TestWrapper>
         <TestCreditsComponent />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     await waitFor(() => {
